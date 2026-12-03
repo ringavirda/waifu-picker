@@ -37,6 +37,8 @@ export interface AgentStat {
 export interface Agent {
   /** Numeric id as a string, e.g. `1011`. */
   id: string;
+  /** The name as a URL segment, e.g. `orphie-magus` for `Orphie & Magus`. */
+  slug: string;
   name: string;
   element: string;
   elementSlug: string;
@@ -145,6 +147,7 @@ export const toAgents = (
     const rank = avatar.Rarity === 4 ? "S" : "A";
     agents.push({
       id,
+      slug: slug(name),
       name,
       element,
       elementSlug: slug(element),

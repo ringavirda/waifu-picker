@@ -22,7 +22,7 @@ export const router = createBrowserRouter([
         children: [
           { index: true, Component: HomePage },
           { path: "agents", Component: AgentsPage },
-          { path: "agents/:id", Component: AgentPage },
+          { path: "agents/:slug", Component: AgentPage },
           { path: "polls", Component: PollsPage },
           { path: "polls/new", Component: NewPollPage },
           { path: "polls/:id", Component: PollPage },

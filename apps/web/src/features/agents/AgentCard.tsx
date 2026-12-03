@@ -18,7 +18,7 @@ export function AgentCard({ agent, favorite, onToggleFavorite }: Props) {
     <article className="panel group hover:border-muted relative flex h-full flex-col overflow-hidden transition duration-200 hover:-translate-y-1 hover:shadow-2xl hover:shadow-black/50">
       <div className="h-1" style={{ backgroundColor: agent.color }} />
       <Link
-        to={`/agents/${agent.id}`}
+        to={`/agents/${agent.slug}`}
         className="text-fg flex flex-1 flex-col hover:no-underline focus-visible:-outline-offset-2"
       >
         <div

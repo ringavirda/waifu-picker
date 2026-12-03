@@ -104,7 +104,10 @@ export function PollPage() {
                     mine ? "bg-primary/10 ring-primary/50 ring-1" : ""
                   }`}
                 >
-                  <Link to={`/agents/${agentId}`} className="shrink-0">
+                  <Link
+                    to={`/agents/${agent?.slug ?? agentId}`}
+                    className="shrink-0"
+                  >
                     <img
                       src={agent?.iconUrl}
                       alt={nameOf(agentId)}

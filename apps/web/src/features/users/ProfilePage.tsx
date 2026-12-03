@@ -87,7 +87,11 @@ export function ProfilePage() {
                       {new Date(comment.createdAt).toLocaleString()}
                     </p>
                     <Link
-                      to={`/${comment.target.type === "poll" ? "polls" : "agents"}/${comment.target.id}`}
+                      to={
+                        agent
+                          ? `/agents/${agent.slug}`
+                          : `/${comment.target.type === "poll" ? "polls" : "agents"}/${comment.target.id}`
+                      }
                       className="text-fg block break-words whitespace-pre-wrap"
                     >
                       {comment.text}

@@ -51,7 +51,7 @@ export function HomePage() {
         </div>
         {agent ? (
           <Link
-            to={`/agents/${agent.id}`}
+            to={`/agents/${agent.slug}`}
             className="panel group text-fg relative block aspect-[4/5] overflow-hidden hover:no-underline sm:aspect-[4/3]"
             style={artBackground(agent)}
           >
@@ -90,7 +90,7 @@ export function HomePage() {
             {more.map((a) => (
               <li key={a.id}>
                 <Link
-                  to={`/agents/${a.id}`}
+                  to={`/agents/${a.slug}`}
                   className="panel group text-fg relative block aspect-[3/4] overflow-hidden hover:no-underline"
                   style={artBackground(a)}
                 >

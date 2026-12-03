@@ -1,5 +1,5 @@
 import { useGetAgentsQuery } from "@waifu-picker/store";
-import { Link, useParams } from "react-router";
+import { Link, Navigate, useParams } from "react-router";
 
 import { Empty, Loading } from "../../ui/states";
 import { Comments } from "../comments/Comments";
@@ -11,7 +11,7 @@ import { artBackground } from "./art";
 import { ElementBadge, RankBadge, TagBadge } from "./badges";
 
 export function AgentPage() {
-  const { id = "" } = useParams();
+  const { slug = "" } = useParams();
   const { data: agents, isLoading, isError } = useGetAgentsQuery();
   const { favorites, toggle } = useFavorites();
 
@@ -20,7 +20,9 @@ export function AgentPage() {
     return <Empty title="Agents could not be loaded." />;
   }
 
-  const agent = agents.find((a) => a.id === id);
+  const agent = agents.find((a) => a.slug === slug);
+  const byId = agent ? undefined : agents.find((a) => a.id === slug);
+  if (byId) return <Navigate to={`/agents/${byId.slug}`} replace />;
   if (!agent) {
     return (
       <Empty title="No such agent.">

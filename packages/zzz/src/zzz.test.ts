@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { elementName, toAgents, type ZzzAvatars } from "./zzz.js";
+import { elementName, slug, toAgents, type ZzzAvatars } from "./zzz.js";
 import { filterAgents, parseAgentFilters } from "./filters.js";
 
 const avatars: ZzzAvatars = {
@@ -134,6 +134,15 @@ describe("toAgents", () => {
     ]);
   });
 
+  it("slugs the name", () => {
+    expect(byId("1011")?.slug).toBe("anby-demara");
+  });
+
+  it("gives every agent its own slug", () => {
+    const slugs = agents.map((a) => a.slug);
+    expect(new Set(slugs).size).toBe(agents.length);
+  });
+
   it("takes AccentExtra as the color", () => {
     expect(byId("1011")?.color).toBe("#dcfa22");
   });
@@ -157,6 +166,12 @@ describe("elementName", () => {
     expect(elementName("Elec")).toBe("Electric");
     expect(elementName("Physics")).toBe("Physical");
     expect(elementName("Wind")).toBe("Wind");
+  });
+});
+
+describe("slug", () => {
+  it("joins the words of a name with one dash", () => {
+    expect(slug("Orphie & Magus")).toBe("orphie-magus");
   });
 });
 

@@ -2,6 +2,7 @@ import { useGetAgentsQuery, useListPollsQuery } from "@waifu-picker/store";
 import { useState } from "react";
 import { Link } from "react-router";
 
+import { AgentArt } from "../features/agents/AgentArt";
 import { artBackground } from "../features/agents/art";
 import { ElementBadge, RankBadge, TagBadge } from "../features/agents/badges";
 import { PollCard } from "../features/polls/PollCard";
@@ -93,12 +94,11 @@ export function HomePage() {
                   className="panel group text-fg relative block aspect-[3/4] overflow-hidden hover:no-underline"
                   style={artBackground(a)}
                 >
-                  <img
+                  <AgentArt
                     src={a.imageUrl}
                     alt=""
-                    loading="lazy"
-                    decoding="async"
-                    className="absolute inset-0 h-full w-full object-contain object-bottom transition duration-500 group-hover:scale-105"
+                    lazy
+                    className="transition duration-500 group-hover:scale-105"
                   />
                   <div className="from-page/90 absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 bg-linear-to-t to-transparent p-3 pt-10">
                     <span className="truncate font-bold">{a.name}</span>

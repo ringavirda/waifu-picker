@@ -6,6 +6,7 @@ import { Comments } from "../comments/Comments";
 import { FavoriteButton } from "../favorites/FavoriteButton";
 import { useFavorites } from "../favorites/useFavorites";
 import { LikeButton } from "../likes/LikeButton";
+import { AgentArt } from "./AgentArt";
 import { artBackground } from "./art";
 import { ElementBadge, RankBadge, TagBadge } from "./badges";
 
@@ -51,11 +52,7 @@ export function AgentPage() {
             className="absolute inset-x-0 top-0 h-1"
             style={{ backgroundColor: agent.color }}
           />
-          <img
-            src={agent.imageUrl}
-            alt={agent.name}
-            className="absolute inset-0 h-full w-full object-contain object-bottom p-4"
-          />
+          <AgentArt src={agent.imageUrl} alt={agent.name} className="p-4" />
         </div>
         <div className="space-y-8">
           <header className="space-y-4">

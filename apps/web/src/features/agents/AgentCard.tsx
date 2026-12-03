@@ -2,6 +2,7 @@ import type { Agent } from "@waifu-picker/zzz";
 import { Link } from "react-router";
 
 import { FavoriteButton } from "../favorites/FavoriteButton";
+import { AgentArt } from "./AgentArt";
 import { LikeCount } from "../likes/LikeButton";
 import { artBackground } from "./art";
 import { ElementBadge, RankBadge, TagBadge } from "./badges";
@@ -24,15 +25,11 @@ export function AgentCard({ agent, favorite, onToggleFavorite }: Props) {
           className="relative aspect-[3/4] overflow-hidden"
           style={artBackground(agent)}
         >
-          <img
+          <AgentArt
             src={agent.imageUrl}
             alt=""
-            loading="lazy"
-            decoding="async"
-            className="absolute inset-0 h-full w-full object-contain object-bottom transition duration-500 group-hover:scale-105"
-            onError={(event) => {
-              event.currentTarget.style.visibility = "hidden";
-            }}
+            lazy
+            className="transition duration-500 group-hover:scale-105"
           />
           <div className="from-panel absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t to-transparent" />
           <RankBadge

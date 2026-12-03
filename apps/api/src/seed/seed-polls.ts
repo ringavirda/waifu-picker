@@ -18,20 +18,19 @@ const SEED_POLLS = [
 ];
 
 /**
- * Makes sure the user `seed` and the two starter polls exist. Safe to run any number of
- * times: the polls have fixed ids, and votes already cast are left alone.
+ * Creates the user `seed` and the two starter polls on a database that was never seeded.
+ * Does nothing once the seed user exists, so a starter poll an admin deleted stays deleted
+ * across deploys.
  */
 export async function seedPolls(prisma: PrismaClient): Promise<void> {
-  const author = await prisma.user.upsert({
+  const seeded = await prisma.user.findUnique({
     where: { googleId: SEED_USER.googleId },
-    update: { name: SEED_USER.name },
-    create: SEED_USER,
   });
+  if (seeded) return;
+  const author = await prisma.user.create({ data: SEED_USER });
   for (const poll of SEED_POLLS) {
-    await prisma.poll.upsert({
-      where: { id: poll.id },
-      update: { title: poll.title, description: poll.description },
-      create: {
+    await prisma.poll.create({
+      data: {
         id: poll.id,
         title: poll.title,
         description: poll.description,

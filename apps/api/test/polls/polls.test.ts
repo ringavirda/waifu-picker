@@ -202,4 +202,13 @@ describe.skipIf(!servicesUp)("polls", () => {
     ]);
     expect(seeded.every((poll) => poll.options.length >= 2)).toBe(true);
   });
+
+  it("a starter poll deleted after seeding stays deleted", async () => {
+    await seedPolls(prisma);
+    await prisma.poll.delete({ where: { id: "seed0001" } });
+    await seedPolls(prisma);
+    expect(
+      await prisma.poll.findUnique({ where: { id: "seed0001" } }),
+    ).toBeNull();
+  });
 });

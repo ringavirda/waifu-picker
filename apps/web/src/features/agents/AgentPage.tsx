@@ -1,4 +1,5 @@
 import { useGetAgentsQuery } from "@waifu-picker/store";
+import { formatBirthday } from "@waifu-picker/zzz";
 import { Link, Navigate, useParams } from "react-router";
 
 import { Empty, Loading } from "../../ui/states";
@@ -36,6 +37,9 @@ export function AgentPage() {
     ["Role", agent.role],
     ["Rank", agent.rank],
     ...(agent.gender ? [["Gender", agent.gender] as [string, string]] : []),
+    ...(agent.birthday
+      ? [["Birthday", formatBirthday(agent.birthday)] as [string, string]]
+      : []),
     ["Signature W-Engine", agent.weapon ?? "-"],
     ["Key stats", agent.keyStats.join(", ") || "-"],
   ];

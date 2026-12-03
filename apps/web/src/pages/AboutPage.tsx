@@ -109,6 +109,11 @@ const groups: { title: string; parts: Part[] }[] = [
         role: "Agent names, stats and art.",
         url: "https://enka.network",
       },
+      {
+        name: "ZenlessData",
+        role: "Agent birthdays, datamined from the game.",
+        url: "https://github.com/malu-no996/ZenlessData",
+      },
     ],
   },
 ];

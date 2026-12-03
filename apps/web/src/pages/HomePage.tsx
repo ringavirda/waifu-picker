@@ -1,5 +1,5 @@
 import { useGetAgentsQuery, useListPollsQuery } from "@waifu-picker/store";
-import { useState } from "react";
+import { formatBirthday, nextBirthday } from "@waifu-picker/zzz";
 import { Link } from "react-router";
 
 import { AgentArt } from "../features/agents/AgentArt";
@@ -10,18 +10,23 @@ import { PollCard } from "../features/polls/PollCard";
 export function HomePage() {
   const { data: agents } = useGetAgentsQuery();
   const { data: polls } = useListPollsQuery();
-  const [pick] = useState(() => Math.random());
-  const agent = agents?.length
-    ? agents[Math.floor(pick * agents.length)]
-    : null;
+  const next = agents ? nextBirthday(agents, new Date()) : null;
+  const agent = next?.agent ?? agents?.[0] ?? null;
   const names = new Map(agents?.map((a) => [a.id, a]));
-  const start = agents ? Math.floor(pick * agents.length) + 1 : 0;
+  const start = agent && agents ? agents.indexOf(agent) + 1 : 0;
   const more = agents
     ? Array.from(
         { length: Math.min(6, agents.length - 1) },
         (_, i) => agents[(start + i) % agents.length],
       )
     : [];
+  const label = !next
+    ? "Featured agent"
+    : next.days === 0
+      ? "Birthday today"
+      : `Next birthday: ${formatBirthday(next.birthday)}, ${
+          next.days === 1 ? "tomorrow" : `in ${next.days} days`
+        }`;
 
   return (
     <div className="space-y-14">
@@ -62,8 +67,14 @@ export function HomePage() {
             />
             <div className="from-page/90 absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 bg-linear-to-t to-transparent p-5 pt-16">
               <div className="space-y-2">
-                <p className="text-muted text-xs font-semibold tracking-widest uppercase">
-                  Featured agent
+                <p
+                  className={`w-fit rounded-full px-2.5 py-0.5 text-xs font-semibold tracking-widest uppercase ring-1 ${
+                    next?.days === 0
+                      ? "bg-primary text-on-primary ring-primary"
+                      : "bg-page/80 text-fg ring-line"
+                  }`}
+                >
+                  {label}
                 </p>
                 <p className="text-3xl font-bold">{agent.name}</p>
                 <div className="flex flex-wrap gap-1.5">

@@ -23,9 +23,9 @@ A vote or a like belongs to the signed-in user, or to the signed voter cookie
 poll and one like per target for each of them.
 
 Settings are read once at boot from the environment (see `src/config/env.ts` and
-`.env.example`). Commands, from the repository root:
+`env/local.env.example`). Commands, from the repository root:
 
-    pnpm --filter @waifu-picker/api dev     watch mode, reads ../../.env, needs db and valkey
+    pnpm --filter @waifu-picker/api dev     watch mode, reads env/local.env, needs db and valkey
     pnpm --filter @waifu-picker/api build   generates the Prisma client, then tsc to dist
     pnpm --filter @waifu-picker/api seed    the two example polls, run after build
     pnpm --filter @waifu-picker/api test    the db suites need TEST_DATABASE_URL and TEST_VALKEY_URL

@@ -9,6 +9,8 @@
   },
   "scripts": {
     "build": "pnpm -r build",
+    "cluster": "docker compose --env-file env/local.env up --build --wait",
+    "cluster:down": "docker compose --env-file env/local.env down",
     "dev": "sh infra/scripts/dev-deps.sh && pnpm --filter \"./packages/*\" build && pnpm --parallel --filter \"./apps/*\" --filter \"./packages/*\" dev",
     "lint": "eslint .",
     "typecheck": "pnpm -r typecheck",

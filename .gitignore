@@ -7,7 +7,5 @@ dist/
 # Generated Prisma client.
 apps/api/src/generated/
 
-# Local environment.
-.env
-.env.*
-!.env.example
+# Environment of each target; only the examples are tracked.
+env/*.env

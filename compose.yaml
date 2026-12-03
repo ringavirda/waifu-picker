@@ -7,12 +7,12 @@ x-api: &api
   environment:
     PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8080}
     TEST_LOGIN: ${TEST_LOGIN:-}
-    SESSION_SECRET: ${SESSION_SECRET:?copy .env.example to .env}
-    COOKIE_SECRET: ${COOKIE_SECRET:?copy .env.example to .env}
+    SESSION_SECRET: ${SESSION_SECRET:?run compose with --env-file env/local.env or env/pi.env}
+    COOKIE_SECRET: ${COOKIE_SECRET:?run compose with --env-file env/local.env or env/pi.env}
     GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
     GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
     ADMIN_GOOGLE_IDS: ${ADMIN_GOOGLE_IDS:-}
-    DATABASE_URL: postgresql://${POSTGRES_USER:?copy .env.example to .env}:${POSTGRES_PASSWORD:?copy .env.example to .env}@db:5432/${POSTGRES_DB:?copy .env.example to .env}
+    DATABASE_URL: postgresql://${POSTGRES_USER:?run compose with --env-file env/local.env or env/pi.env}:${POSTGRES_PASSWORD:?run compose with --env-file env/local.env or env/pi.env}@db:5432/${POSTGRES_DB:?run compose with --env-file env/local.env or env/pi.env}
     VALKEY_URL: redis://valkey:6379
 
 services:
@@ -67,9 +67,9 @@ services:
   db:
     image: postgres:18-alpine
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:?copy .env.example to .env}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?copy .env.example to .env}
-      POSTGRES_DB: ${POSTGRES_DB:?copy .env.example to .env}
+      POSTGRES_USER: ${POSTGRES_USER:?run compose with --env-file env/local.env or env/pi.env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run compose with --env-file env/local.env or env/pi.env}
+      POSTGRES_DB: ${POSTGRES_DB:?run compose with --env-file env/local.env or env/pi.env}
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 2s

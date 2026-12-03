@@ -1,7 +1,9 @@
+import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { parseEnv } from "node:util";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
-import { defineConfig, loadEnv, type Plugin } from "vite";
+import { defineConfig, type Plugin } from "vite";
 
 const servePrivacy = (): Plugin => ({
   name: "serve-privacy",
@@ -13,12 +15,15 @@ const servePrivacy = (): Plugin => ({
   },
 });
 
-export default defineConfig(({ mode }) => {
-  const env = loadEnv(
-    mode,
-    fileURLToPath(new URL("../..", import.meta.url)),
-    "",
-  );
+/** Variables of env/local.env, empty when the file is missing; the shell wins over the file. */
+const readLocalEnv = (): Record<string, string | undefined> => {
+  const file = fileURLToPath(new URL("../../env/local.env", import.meta.url));
+  const fromFile = existsSync(file) ? parseEnv(readFileSync(file, "utf8")) : {};
+  return { ...fromFile, ...process.env };
+};
+
+export default defineConfig(() => {
+  const env = readLocalEnv();
   const api = `http://localhost:${env.PORT ?? 3000}`;
   return {
     plugins: [react(), tailwindcss(), servePrivacy()],

@@ -10,21 +10,28 @@ Everything the cluster is made of, besides the code.
     compose.dev.yaml   publishes db, valkey and cache on 127.0.0.1 for pnpm dev and the tests
     compose.test.yaml  switches the test login on
     compose.pi.yaml    the server overlay: no published port, joins the `edge` network
-    scripts/           dev-deps.sh starts the dependencies of pnpm dev
+    scripts/           dev-deps.sh starts the dependencies of pnpm dev, deploy-pi.sh deploys to the Pi
 
 The files are combined with `-f`:
 
-    docker compose -f compose.yaml -f infra/compose.dev.yaml up -d --wait db valkey cache
+    docker compose --env-file env/local.env -f compose.yaml -f infra/compose.dev.yaml up -d --wait db valkey cache
 
 ## Deploy
 
-On the server the stack lives in a folder next to a `.env` that exists only there:
-database user, name and password, `SESSION_SECRET`, `COOKIE_SECRET` (32 characters or
-more, not starting with `local-only`), `PUBLIC_URL` with the https address and,
-optionally, the Google keys and `ADMIN_GOOGLE_IDS`. Generate secrets on the server
-with `openssl rand -hex 32` and never commit the file.
+On the server the stack lives in a folder with an `env/pi.env` that exists only
+there, mode 600: every key of `env/pi.env.example`, which are the database user, name
+and password, `SESSION_SECRET`, `COOKIE_SECRET` (32 characters or more, not starting
+with `local-only`), `PUBLIC_URL` with the https address, the Google keys and
+`ADMIN_GOOGLE_IDS`. Generate secrets on the server with `openssl rand -hex 32` and
+never commit the file.
 
-    docker compose -f compose.yaml -f infra/compose.pi.yaml up -d --build --wait
+    DEPLOY_HOST=user@host bash infra/scripts/deploy-pi.sh [ref]
+
+The script checks over ssh that `env/pi.env` names every key of the example (names
+only, no value is read out), sends the ref as a git bundle, checks it out, runs the line below and seeds the two
+example polls:
+
+    docker compose --env-file env/pi.env -f compose.yaml -f infra/compose.pi.yaml up -d --build --wait
 
 The proxy joins the external network `edge` under the alias `waifu-proxy`, where the
 public reverse proxy forwards the site's host name to it. That proxy must pass `Host`

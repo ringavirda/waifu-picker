@@ -19,6 +19,7 @@ a database and a cluster. The old plain-TypeScript version is kept under the tag
     packages/tokens     colors and spacing as TypeScript, and the Tailwind theme built from them
     packages/config     shared tsconfig and ESLint presets
     infra               nginx configs, Dockerfiles, compose overlays, scripts
+    env                 one environment file per target: local.env.example, pi.env.example
     compose.yaml        the cluster
 
 contracts, zzz, store and tokens hold no browser code, so another app (React Native
@@ -51,8 +52,12 @@ same way.
 
 ## The cluster
 
-    cp .env.example .env
-    docker compose up --build
+    cp env/local.env.example env/local.env
+    pnpm cluster
+
+or, without pnpm, the command that script runs:
+
+    docker compose --env-file env/local.env up --build --wait
 
 Then open http://localhost:8080. Seven containers start:
 
@@ -72,19 +77,20 @@ Try it:
     curl -I localhost:8080/zzz/store/avatars.json   X-Cache-Status is MISS, then HIT
 
 Seed the two example polls once with
-`docker compose exec api node dist/seed/main.js`.
-The `.env` file holds placeholders that are only fine locally; the api refuses to
-start with an https `PUBLIC_URL` and one of them.
+`docker compose --env-file env/local.env exec api node dist/seed/main.js`.
+`env/local.env` holds placeholders that are only fine locally; the api refuses to
+start with an https `PUBLIC_URL` and one of them. Compose reads no environment file
+unless it is named with `--env-file`, so every compose command here names one.
 
-`docker compose down` keeps the data in volumes; add `-v` to throw it away.
+`pnpm cluster:down` keeps the data in volumes; add `-v` to throw it away.
 
 ## Development
 
-    cp .env.example .env
+    cp env/local.env.example env/local.env
     pnpm install
     pnpm dev
 
-`pnpm dev` starts db, valkey and cache in Docker (ports from `.env`), applies the
+`pnpm dev` starts db, valkey and cache in Docker (ports from `env/local.env`), applies the
 migrations, builds the packages and then runs the web on http://localhost:5173
 and the api on port 3000. Vite proxies `/api`, `/socket.io` and `/zzz` to them.
 
@@ -100,7 +106,7 @@ The checks, in this order:
 Unit tests always run. The api suites that need Postgres and valkey run when both
 variables are set, and are reported as skipped otherwise:
 
-    docker compose -f compose.yaml -f infra/compose.dev.yaml up -d --wait db valkey
+    docker compose --env-file env/local.env -f compose.yaml -f infra/compose.dev.yaml up -d --wait db valkey
     export TEST_DATABASE_URL=postgresql://waifu:local-only@localhost:5432/waifu
     export TEST_VALKEY_URL=redis://localhost:6379
     pnpm test
@@ -109,7 +115,7 @@ The tests migrate the database, never delete rows, and make their own users and 
 The test login (`POST /api/auth/test-login`) exists only when `TEST_LOGIN=1`; the
 cluster test overlay switches it on:
 
-    docker compose -f compose.yaml -f infra/compose.test.yaml up -d --build --wait
+    docker compose --env-file env/local.env -f compose.yaml -f infra/compose.test.yaml up -d --build --wait
 
 ## Google login: make your own client
 
@@ -123,7 +129,7 @@ To switch it on:
 4. Add the authorized redirect URIs
    `http://localhost:8080/api/auth/google/callback` (the cluster) and
    `http://localhost:5173/api/auth/google/callback` (`pnpm dev`).
-5. Put the two values in `.env`:
+5. Put the two values in `env/local.env`:
 
        GOOGLE_CLIENT_ID=<your-client-id>
        GOOGLE_CLIENT_SECRET=<your-client-secret>

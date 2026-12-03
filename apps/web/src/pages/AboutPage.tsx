@@ -56,8 +56,8 @@ export function AboutPage() {
         <pre className="bg-raised border-line overflow-x-auto rounded-lg border p-4 text-sm">
           <code>{`git clone ${REPO}.git
 cd waifu-picker
-cp .env.example .env
-docker compose up --build`}</code>
+cp env/local.env.example env/local.env
+docker compose --env-file env/local.env up --build`}</code>
         </pre>
       </section>
     </div>

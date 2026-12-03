@@ -32,12 +32,12 @@
     },
     {
       "label": "Cluster Up",
-      "command": "docker compose up --build -d --wait",
+      "command": "pnpm cluster",
       "problemMatcher": []
     },
     {
       "label": "Cluster Down",
-      "command": "docker compose down",
+      "command": "pnpm cluster:down",
       "problemMatcher": []
     }
   ]

@@ -53,9 +53,9 @@ jobs:
       PROXY_PORT: 8080
     steps:
       - uses: actions/checkout@v7
-      - run: cp .env.example .env
-      - run: docker compose -f compose.yaml -f infra/compose.test.yaml up -d --build --wait
+      - run: cp env/local.env.example env/local.env
+      - run: docker compose --env-file env/local.env -f compose.yaml -f infra/compose.test.yaml up -d --build --wait
       - run: curl --fail --silent --show-error localhost:8080/api/health
       - run: curl --fail --silent --show-error --output /dev/null localhost:8080/
       - if: failure()
-        run: docker compose -f compose.yaml -f infra/compose.test.yaml logs --no-color --tail 100
+        run: docker compose --env-file env/local.env -f compose.yaml -f infra/compose.test.yaml logs --no-color --tail 100

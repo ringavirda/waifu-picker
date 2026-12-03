@@ -28,7 +28,10 @@ export const readFavorites = (storage: KeyValueStorage): Set<string> => {
  * @param id agent id
  * @returns the favorites after the change
  */
-export const toggleFavorite = (storage: KeyValueStorage, id: string): Set<string> => {
+export const toggleFavorite = (
+  storage: KeyValueStorage,
+  id: string,
+): Set<string> => {
   const favorites = readFavorites(storage);
   if (!favorites.delete(id)) favorites.add(id);
   storage.setItem(FAVORITES_KEY, JSON.stringify([...favorites]));

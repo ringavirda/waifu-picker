@@ -38,6 +38,7 @@ class GoogleGuard extends AuthGuard("google") {
     // req.login regenerates the session, so the target is read before it
     const target = request.session[RETURN_TO];
     const allowed = (await super.canActivate(context)) as boolean;
+    await super.logIn(request);
     request.session[RETURN_TO] = target;
     return allowed;
   }

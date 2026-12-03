@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { FAVORITES_KEY, readFavorites, toggleFavorite, type KeyValueStorage } from "./favorites.js";
+import {
+  FAVORITES_KEY,
+  readFavorites,
+  toggleFavorite,
+  type KeyValueStorage,
+} from "./favorites.js";
 
-const memory = (initial?: string): KeyValueStorage & { value: string | null } => ({
+const memory = (
+  initial?: string,
+): KeyValueStorage & { value: string | null } => ({
   value: initial ?? null,
   getItem() {
     return this.value;
@@ -15,7 +22,10 @@ describe("favorites", () => {
   it("readFavorites survives a broken value", () => {
     expect(readFavorites(memory("{not json")).size).toBe(0);
     expect(readFavorites(memory('{"a":1}')).size).toBe(0);
-    expect([...readFavorites(memory('["1011",5,"1021"]'))]).toEqual(["1011", "1021"]);
+    expect([...readFavorites(memory('["1011",5,"1021"]'))]).toEqual([
+      "1011",
+      "1021",
+    ]);
   });
 
   it("toggleFavorite adds then removes", () => {

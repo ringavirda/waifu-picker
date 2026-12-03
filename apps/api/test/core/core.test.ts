@@ -48,6 +48,12 @@ describe("api core", () => {
     ).toThrow(/TEST_LOGIN/);
   });
 
+  it("start refuses TEST_LOGIN on an upper-case HTTPS PUBLIC_URL", () => {
+    expect(() =>
+      testEnv({ PUBLIC_URL: "HTTPS://waifu.example.org", TEST_LOGIN: "1" }),
+    ).toThrow(/TEST_LOGIN/);
+  });
+
   it("start refuses a local-only secret on an https PUBLIC_URL", () => {
     const strong = "x".repeat(40);
     const https = "https://waifu.example.org";

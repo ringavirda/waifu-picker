@@ -20,13 +20,18 @@ class FakeSocket implements LiveSocket {
     this.emitted.push([event, ...args]);
   }
   trigger(event: string, ...args: unknown[]) {
-    for (const handler of [...(this.handlers.get(event) ?? [])]) handler(...args);
+    for (const handler of [...(this.handlers.get(event) ?? [])])
+      handler(...args);
   }
   joins(room: string) {
-    return this.emitted.filter(([event, name]) => event === "room:join" && name === room).length;
+    return this.emitted.filter(
+      ([event, name]) => event === "room:join" && name === room,
+    ).length;
   }
   leaves(room: string) {
-    return this.emitted.filter(([event, name]) => event === "room:leave" && name === room).length;
+    return this.emitted.filter(
+      ([event, name]) => event === "room:leave" && name === room,
+    ).length;
   }
 }
 
@@ -64,10 +69,13 @@ beforeEach(() => {
       const route = routes[`${request.method} ${url.pathname}`];
       if (!route) return new Response("{}", { status: 404 });
       const body = await request.text();
-      return new Response(JSON.stringify(route({ method: request.method, body }) ?? null), {
-        status: 200,
-        headers: { "content-type": "application/json" },
-      });
+      return new Response(
+        JSON.stringify(route({ method: request.method, body }) ?? null),
+        {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        },
+      );
     }),
   );
 });
@@ -107,18 +115,39 @@ describe("live rooms", () => {
     await vi.waitFor(() => expect(requests).toHaveLength(2));
     sub.unsubscribe();
   });
+
+  it("the first connect of a fresh socket does not refetch", async () => {
+    routes["GET /api/polls/ab12cd34"] = () => pollView({ "1011": 1 }, 1);
+    const { socket, store } = setup();
+    socket.connected = false;
+    const sub = store.dispatch(api.endpoints.getPoll.initiate("ab12cd34"));
+    await sub;
+    socket.trigger("connect");
+    expect(socket.joins("poll:ab12cd34")).toBe(1);
+    socket.trigger("connect");
+    await vi.waitFor(() => expect(requests).toHaveLength(2));
+    expect(socket.joins("poll:ab12cd34")).toBe(2);
+    sub.unsubscribe();
+  });
 });
 
 describe("live updates", () => {
   it("poll:results updates the open poll", async () => {
-    routes["GET /api/polls/ab12cd34"] = () => pollView({ "1011": 1, "1021": 0 }, 1);
+    routes["GET /api/polls/ab12cd34"] = () =>
+      pollView({ "1011": 1, "1021": 0 }, 1);
     const { socket, store } = setup();
     const sub = store.dispatch(api.endpoints.getPoll.initiate("ab12cd34"));
     await sub;
     await vi.waitFor(() => expect(socket.joins("poll:ab12cd34")).toBe(1));
 
-    socket.trigger("poll:results", { pollId: "ab12cd34", votes: { "1011": 1, "1021": 4 }, total: 5 });
-    const poll = api.endpoints.getPoll.select("ab12cd34")(store.getState()).data;
+    socket.trigger("poll:results", {
+      pollId: "ab12cd34",
+      votes: { "1011": 1, "1021": 4 },
+      total: 5,
+    });
+    const poll = api.endpoints.getPoll.select("ab12cd34")(
+      store.getState(),
+    ).data;
     expect(poll?.votes).toEqual({ "1011": 1, "1021": 4 });
     expect(poll?.total).toBe(5);
     expect(poll?.myVote).toBe("1011");
@@ -134,28 +163,38 @@ describe("live updates", () => {
     await vi.waitFor(() => expect(socket.joins("agent:1011")).toBe(1));
 
     socket.trigger("likes:changed", { target, count: 7 });
-    expect(api.endpoints.getLikes.select(target)(store.getState()).data).toEqual({ count: 7, liked: true });
+    expect(
+      api.endpoints.getLikes.select(target)(store.getState()).data,
+    ).toEqual({ count: 7, liked: true });
     sub.unsubscribe();
   });
 
   it("comment:added after the POST shows the comment once", async () => {
     routes["GET /api/comments/agent/1011"] = () => [];
-    routes["POST /api/comments/agent/1011"] = ({ body }) => comment("c1", JSON.parse(body).text);
+    routes["POST /api/comments/agent/1011"] = ({ body }) =>
+      comment("c1", JSON.parse(body).text);
     const { socket, store } = setup();
     const target = { type: "agent", id: "1011" } as const;
     const sub = store.dispatch(api.endpoints.getComments.initiate(target));
     await sub;
     await vi.waitFor(() => expect(socket.joins("agent:1011")).toBe(1));
 
-    await store.dispatch(api.endpoints.addComment.initiate({ target, text: "Hello" }));
+    await store.dispatch(
+      api.endpoints.addComment.initiate({ target, text: "Hello" }),
+    );
     socket.trigger("comment:added", comment("c1", "Hello"));
-    const list = api.endpoints.getComments.select(target)(store.getState()).data;
+    const list = api.endpoints.getComments.select(target)(
+      store.getState(),
+    ).data;
     expect(list?.map((c) => c.id)).toEqual(["c1"]);
     sub.unsubscribe();
   });
 
   it("comment:deleted removes it", async () => {
-    routes["GET /api/comments/agent/1011"] = () => [comment("c2", "Two"), comment("c1", "One")];
+    routes["GET /api/comments/agent/1011"] = () => [
+      comment("c2", "Two"),
+      comment("c1", "One"),
+    ];
     const { socket, store } = setup();
     const target = { type: "agent", id: "1011" } as const;
     const sub = store.dispatch(api.endpoints.getComments.initiate(target));
@@ -163,7 +202,9 @@ describe("live updates", () => {
     await vi.waitFor(() => expect(socket.joins("agent:1011")).toBe(1));
 
     socket.trigger("comment:deleted", { target, id: "c2" });
-    const list = api.endpoints.getComments.select(target)(store.getState()).data;
+    const list = api.endpoints.getComments.select(target)(
+      store.getState(),
+    ).data;
     expect(list?.map((c) => c.id)).toEqual(["c1"]);
     sub.unsubscribe();
   });
@@ -179,7 +220,10 @@ describe("requests and session", () => {
   });
 
   it("getMe fills the session slice", async () => {
-    routes["GET /api/me"] = () => ({ user: { ...author, isAdmin: false }, loginEnabled: true });
+    routes["GET /api/me"] = () => ({
+      user: { ...author, isAdmin: false },
+      loginEnabled: true,
+    });
     const { store } = setup();
     await store.dispatch(api.endpoints.getMe.initiate());
     expect(store.getState().session).toEqual({
@@ -190,12 +234,34 @@ describe("requests and session", () => {
   });
 
   it("logout clears it", async () => {
-    routes["GET /api/me"] = () => ({ user: { ...author, isAdmin: false }, loginEnabled: true });
+    routes["GET /api/me"] = () => ({
+      user: { ...author, isAdmin: false },
+      loginEnabled: true,
+    });
     routes["POST /api/auth/logout"] = () => null;
     const { store } = setup();
     await store.dispatch(api.endpoints.getMe.initiate());
     await store.dispatch(api.endpoints.logout.initiate());
     expect(store.getState().session.user).toBeNull();
-    expect(api.endpoints.getMe.select()(store.getState()).data?.user).toBeNull();
+    expect(
+      api.endpoints.getMe.select()(store.getState()).data?.user,
+    ).toBeNull();
+  });
+
+  it("logout refetches the open poll and likes", async () => {
+    routes["POST /api/auth/logout"] = () => null;
+    routes["GET /api/polls/ab12cd34"] = () => pollView({ "1011": 1 }, 1);
+    routes["GET /api/likes/agent/1011"] = () => ({ count: 2, liked: true });
+    const { store } = setup();
+    const target = { type: "agent", id: "1011" } as const;
+    const poll = store.dispatch(api.endpoints.getPoll.initiate("ab12cd34"));
+    const likes = store.dispatch(api.endpoints.getLikes.initiate(target));
+    await Promise.all([poll, likes]);
+    await store.dispatch(api.endpoints.logout.initiate());
+    await vi.waitFor(() =>
+      expect(requests.filter((r) => r.startsWith("GET")).length).toBe(4),
+    );
+    poll.unsubscribe();
+    likes.unsubscribe();
   });
 });

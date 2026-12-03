@@ -17,11 +17,16 @@ export const createAppStore = (env: AppEnv) => {
       session: sessionReducer,
       ui: uiReducer,
     },
-    middleware: (getDefault) => getDefault({ thunk: { extraArgument: env } }).concat(api.middleware),
+    middleware: (getDefault) =>
+      getDefault({ thunk: { extraArgument: env } }).concat(api.middleware),
   });
-  store.dispatch(setConnection(env.socket.connected ? "connected" : "connecting"));
+  store.dispatch(
+    setConnection(env.socket.connected ? "connected" : "connecting"),
+  );
   env.socket.on("connect", () => store.dispatch(setConnection("connected")));
-  env.socket.on("disconnect", () => store.dispatch(setConnection("disconnected")));
+  env.socket.on("disconnect", () =>
+    store.dispatch(setConnection("disconnected")),
+  );
   return store;
 };
 

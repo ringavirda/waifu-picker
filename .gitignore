@@ -5,7 +5,7 @@ node_modules/
 dist/
 
 # Generated Prisma client.
-src/generated/
+apps/api/src/generated/
 
 # Local environment.
 .env

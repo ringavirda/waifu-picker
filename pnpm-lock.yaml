@@ -467,9 +467,6 @@ importers:
       '@waifu-picker/zzz':
         specifier: workspace:*
         version: link:../zzz
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
       react-redux:
         specifier: ^9.3.1
         version: 9.3.1(@types/react@19.3.3)(react@19.3.1)(redux@5.0.1)
@@ -486,6 +483,9 @@ importers:
       '@waifu-picker/config':
         specifier: workspace:*
         version: link:../config
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
       rimraf:
         specifier: 'catalog:'
         version: 6.1.4

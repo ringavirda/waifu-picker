@@ -1,4 +1,10 @@
-import { createApi, fetchBaseQuery, type BaseQueryFn, type FetchArgs, type FetchBaseQueryError } from "@reduxjs/toolkit/query/react";
+import {
+  createApi,
+  fetchBaseQuery,
+  type BaseQueryFn,
+  type FetchArgs,
+  type FetchBaseQueryError,
+} from "@reduxjs/toolkit/query/react";
 import {
   rooms,
   type CommentBody,
@@ -12,20 +18,34 @@ import {
   type Target,
   type UserProfile,
 } from "@waifu-picker/contracts";
-import { toAgents, ZZZ_STORE, type Agent, type ZzzAvatars, type ZzzLocs } from "@waifu-picker/zzz";
+import {
+  toAgents,
+  ZZZ_STORE,
+  type Agent,
+  type ZzzAvatars,
+  type ZzzLocs,
+} from "@waifu-picker/zzz";
 import type { AppEnv } from "./env.js";
 import { holdRoom } from "./live.js";
 
 const envOf = (extra: unknown): AppEnv => extra as AppEnv;
 
-const baseQuery: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError> = (args, queryApi, options) =>
-  fetchBaseQuery({ baseUrl: envOf(queryApi.extra).baseUrl, credentials: "include" })(args, queryApi, options);
+const baseQuery: BaseQueryFn<
+  string | FetchArgs,
+  unknown,
+  FetchBaseQueryError
+> = (args, queryApi, options) =>
+  fetchBaseQuery({
+    baseUrl: envOf(queryApi.extra).baseUrl,
+    credentials: "include",
+  })(args, queryApi, options);
 
 const MAX_COMMENTS = 50;
 
 const targetKey = (target: Target): string => `${target.type}:${target.id}`;
 
-const sameTarget = (a: Target, b: Target): boolean => a.type === b.type && a.id === b.id;
+const sameTarget = (a: Target, b: Target): boolean =>
+  a.type === b.type && a.id === b.id;
 
 const insertComment = (list: CommentView[], comment: CommentView): void => {
   if (list.some((c) => c.id === comment.id)) return;
@@ -38,7 +58,9 @@ const insertPoll = (list: PollSummary[], poll: PollSummary): void => {
   list.unshift(poll);
 };
 
-type Handlers = { [E in keyof ServerEventMap]?: (payload: ServerEventMap[E]) => void };
+type Handlers = {
+  [E in keyof ServerEventMap]?: (payload: ServerEventMap[E]) => void;
+};
 
 interface Lifecycle {
   cacheEntryRemoved: Promise<unknown>;
@@ -49,10 +71,18 @@ interface Lifecycle {
  * Keeps a cache entry live: holds the room, applies the server events in `handlers`
  * until the entry is removed, and calls `refetch` after every socket `connect`.
  */
-const follow = async (lifecycle: Lifecycle, room: string, handlers: Handlers, refetch: () => void): Promise<void> => {
+const follow = async (
+  lifecycle: Lifecycle,
+  room: string,
+  handlers: Handlers,
+  refetch: () => void,
+): Promise<void> => {
   const { socket } = envOf(lifecycle.extra);
   const release = holdRoom(socket, room, refetch);
-  const bound = Object.entries(handlers) as [string, (payload: unknown) => void][];
+  const bound = Object.entries(handlers) as [
+    string,
+    (payload: unknown) => void,
+  ][];
   for (const [event, handler] of bound) socket.on(event, handler);
   await lifecycle.cacheEntryRemoved;
   for (const [event, handler] of bound) socket.off(event, handler);
@@ -72,7 +102,12 @@ export const api = createApi({
         ]);
         if (avatars.error) return { error: avatars.error };
         if (locs.error) return { error: locs.error };
-        return { data: toAgents(avatars.data as ZzzAvatars, (locs.data as ZzzLocs).en ?? {}) };
+        return {
+          data: toAgents(
+            avatars.data as ZzzAvatars,
+            (locs.data as ZzzLocs).en ?? {},
+          ),
+        };
       },
     }),
 
@@ -82,6 +117,7 @@ export const api = createApi({
 
     logout: build.mutation<void, void>({
       query: () => ({ url: "/api/auth/logout", method: "POST" }),
+      invalidatesTags: ["Poll", "Likes"],
       onQueryStarted: async (_arg, { dispatch, queryFulfilled }) => {
         await queryFulfilled;
         dispatch(
@@ -99,12 +135,16 @@ export const api = createApi({
     listPolls: build.query<PollSummary[], void>({
       query: () => "/api/polls",
       providesTags: ["Polls"],
-      onCacheEntryAdded: async (_arg, { updateCachedData, dispatch, ...lifecycle }) => {
+      onCacheEntryAdded: async (
+        _arg,
+        { updateCachedData, dispatch, ...lifecycle },
+      ) => {
         await follow(
           lifecycle,
           rooms.polls,
           {
-            "poll:created": (poll) => updateCachedData((list) => insertPoll(list, poll)),
+            "poll:created": (poll) =>
+              updateCachedData((list) => insertPoll(list, poll)),
             "poll:deleted": ({ id }) =>
               updateCachedData((list) => {
                 const at = list.findIndex((p) => p.id === id);
@@ -119,8 +159,12 @@ export const api = createApi({
     getPoll: build.query<PollView, string>({
       query: (id) => `/api/polls/${id}`,
       providesTags: (_result, _error, id) => [{ type: "Poll", id }],
-      onCacheEntryAdded: async (id, { updateCachedData, dispatch, ...lifecycle }) => {
-        const refetch = () => dispatch(api.util.invalidateTags([{ type: "Poll", id }]));
+      onCacheEntryAdded: async (
+        id,
+        { updateCachedData, dispatch, ...lifecycle },
+      ) => {
+        const refetch = () =>
+          dispatch(api.util.invalidateTags([{ type: "Poll", id }]));
         await follow(
           lifecycle,
           rooms.target({ type: "poll", id }),
@@ -146,7 +190,11 @@ export const api = createApi({
       onQueryStarted: async (_arg, { dispatch, queryFulfilled }) => {
         const { data } = await queryFulfilled;
         dispatch(api.util.upsertQueryData("getPoll", data.id, data));
-        dispatch(api.util.updateQueryData("listPolls", undefined, (list) => insertPoll(list, data)));
+        dispatch(
+          api.util.updateQueryData("listPolls", undefined, (list) =>
+            insertPoll(list, data),
+          ),
+        );
       },
     }),
 
@@ -164,7 +212,11 @@ export const api = createApi({
     }),
 
     vote: build.mutation<PollView, { pollId: string; agentId: string }>({
-      query: ({ pollId, agentId }) => ({ url: `/api/polls/${pollId}/votes`, method: "POST", body: { agentId } }),
+      query: ({ pollId, agentId }) => ({
+        url: `/api/polls/${pollId}/votes`,
+        method: "POST",
+        body: { agentId },
+      }),
       onQueryStarted: async ({ pollId }, { dispatch, queryFulfilled }) => {
         const { data } = await queryFulfilled;
         dispatch(api.util.upsertQueryData("getPoll", pollId, data));
@@ -173,8 +225,13 @@ export const api = createApi({
 
     getLikes: build.query<LikeState, Target>({
       query: ({ type, id }) => `/api/likes/${type}/${id}`,
-      providesTags: (_result, _error, target) => [{ type: "Likes", id: targetKey(target) }],
-      onCacheEntryAdded: async (target, { updateCachedData, dispatch, ...lifecycle }) => {
+      providesTags: (_result, _error, target) => [
+        { type: "Likes", id: targetKey(target) },
+      ],
+      onCacheEntryAdded: async (
+        target,
+        { updateCachedData, dispatch, ...lifecycle },
+      ) => {
         await follow(
           lifecycle,
           rooms.target(target),
@@ -186,7 +243,12 @@ export const api = createApi({
               });
             },
           },
-          () => dispatch(api.util.invalidateTags([{ type: "Likes", id: targetKey(target) }])),
+          () =>
+            dispatch(
+              api.util.invalidateTags([
+                { type: "Likes", id: targetKey(target) },
+              ]),
+            ),
         );
       },
     }),
@@ -204,14 +266,20 @@ export const api = createApi({
 
     getComments: build.query<CommentView[], Target>({
       query: ({ type, id }) => `/api/comments/${type}/${id}`,
-      providesTags: (_result, _error, target) => [{ type: "Comments", id: targetKey(target) }],
-      onCacheEntryAdded: async (target, { updateCachedData, dispatch, ...lifecycle }) => {
+      providesTags: (_result, _error, target) => [
+        { type: "Comments", id: targetKey(target) },
+      ],
+      onCacheEntryAdded: async (
+        target,
+        { updateCachedData, dispatch, ...lifecycle },
+      ) => {
         await follow(
           lifecycle,
           rooms.target(target),
           {
             "comment:added": (comment) => {
-              if (sameTarget(comment.target, target)) updateCachedData((list) => insertComment(list, comment));
+              if (sameTarget(comment.target, target))
+                updateCachedData((list) => insertComment(list, comment));
             },
             "comment:deleted": (deleted) => {
               if (!sameTarget(deleted.target, target)) return;
@@ -221,7 +289,12 @@ export const api = createApi({
               });
             },
           },
-          () => dispatch(api.util.invalidateTags([{ type: "Comments", id: targetKey(target) }])),
+          () =>
+            dispatch(
+              api.util.invalidateTags([
+                { type: "Comments", id: targetKey(target) },
+              ]),
+            ),
         );
       },
     }),
@@ -234,7 +307,11 @@ export const api = createApi({
       }),
       onQueryStarted: async ({ target }, { dispatch, queryFulfilled }) => {
         const { data } = await queryFulfilled;
-        dispatch(api.util.updateQueryData("getComments", target, (list) => insertComment(list, data)));
+        dispatch(
+          api.util.updateQueryData("getComments", target, (list) =>
+            insertComment(list, data),
+          ),
+        );
       },
     }),
 

@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import request from "supertest";
 import { afterEach, describe, expect, it } from "vitest";
 import { AuthService, safeReturnTo } from "../../src/auth/auth.service.js";
+import { GoogleStrategy } from "../../src/auth/google.strategy.js";
 import type { PrismaService } from "../../src/prisma/prisma.service.js";
 import { createTestApp, fakePrisma, testEnv } from "../support/app.js";
 
@@ -97,6 +98,39 @@ describe("auth", () => {
     expect(second.name).toBe("Fluttershy Yay");
     expect(second.avatarUrl).toBe("https://example.org/a.png");
     expect(rows.size).toBe(1);
+  });
+
+  it("google callback signs the user in", async () => {
+    const { app } = await start({ env: testEnv(withGoogle) });
+    const strategy = app.get(GoogleStrategy) as unknown as {
+      _oauth2: { getOAuthAccessToken: unknown };
+      userProfile: unknown;
+    };
+    strategy._oauth2.getOAuthAccessToken = (
+      _code: string,
+      _params: unknown,
+      done: (
+        error: null,
+        access: string,
+        refresh: string,
+        extra: object,
+      ) => void,
+    ) => done(null, "access", "refresh", {});
+    strategy.userProfile = (
+      _token: string,
+      done: (error: null, profile: object) => void,
+    ) => done(null, { id: "g-applejack", displayName: "Applejack" });
+
+    const agent = request.agent(app.getHttpServer());
+    const start302 = await agent.get("/api/auth/google?returnTo=/polls");
+    const state = new URL(start302.headers.location).searchParams.get("state");
+    const callback = await agent.get(
+      `/api/auth/google/callback?code=x&state=${state}`,
+    );
+    expect(callback.status).toBe(302);
+    expect(callback.headers.location).toBe("/polls");
+    const me = await agent.get("/api/me");
+    expect(me.body.user.name).toBe("Applejack");
   });
 
   it("me is null with loginEnabled false for a stranger", async () => {

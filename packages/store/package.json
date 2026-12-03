@@ -23,11 +23,14 @@
     "@reduxjs/toolkit": "^2.16.0",
     "@waifu-picker/contracts": "workspace:*",
     "@waifu-picker/zzz": "workspace:*",
-    "react": "catalog:",
     "react-redux": "^9.3.1",
     "socket.io-client": "catalog:"
   },
+  "peerDependencies": {
+    "react": "catalog:"
+  },
   "devDependencies": {
+    "react": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@waifu-picker/config": "workspace:*",

@@ -33,7 +33,7 @@ const EnvSchema = z
       .filter(Boolean),
   }))
   .superRefine((env, ctx) => {
-    if (!env.publicUrl.startsWith("https:")) return;
+    if (new URL(env.publicUrl).protocol !== "https:") return;
     if (env.testLogin) {
       ctx.addIssue({
         code: "custom",

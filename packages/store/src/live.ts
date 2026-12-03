@@ -10,22 +10,30 @@ const held = new WeakMap<LiveSocket, Map<string, Set<Hold>>>();
 /**
  * Joins a room on the server and keeps it joined while anyone holds it.
  * The room is joined by the first holder and left when the last one releases. On every
- * `connect` of the socket every held room is joined again and each holder's `onConnect` runs.
+ * `connect` of the socket every held room is joined again; each holder's `onConnect` runs on every
+ * `connect` except the first of a socket that was not yet connected when it was first held.
  * @param socket the live connection
  * @param room room name, see `rooms` in contracts
  * @param onConnect called on every `connect` while this hold lasts
  * @returns the release function; calling it more than once does nothing
  */
-export const holdRoom = (socket: LiveSocket, room: string, onConnect: () => void): (() => void) => {
+export const holdRoom = (
+  socket: LiveSocket,
+  room: string,
+  onConnect: () => void,
+): (() => void) => {
   let byRoom = held.get(socket);
   if (!byRoom) {
     const rooms = new Map<string, Set<Hold>>();
     byRoom = rooms;
     held.set(socket, rooms);
+    let reconnect = socket.connected;
     socket.on("connect", () => {
+      const refetch = reconnect;
+      reconnect = true;
       for (const [name, holds] of rooms) {
         socket.emit(ClientEvents.join, name);
-        for (const hold of holds) hold.onConnect();
+        if (refetch) for (const hold of holds) hold.onConnect();
       }
     });
   }

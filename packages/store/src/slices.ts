@@ -11,7 +11,11 @@ export interface SessionState {
 
 const sessionSlice = createSlice({
   name: "session",
-  initialState: { user: null, loginEnabled: false, loaded: false } as SessionState,
+  initialState: {
+    user: null,
+    loginEnabled: false,
+    loaded: false,
+  } as SessionState,
   reducers: {},
   extraReducers: (builder) => {
     builder

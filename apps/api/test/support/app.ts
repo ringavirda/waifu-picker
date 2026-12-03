@@ -2,19 +2,11 @@ import { randomUUID } from "node:crypto";
 import { Controller, Get, type Type } from "@nestjs/common";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import { Test } from "@nestjs/testing";
-import { RedisStore } from "connect-redis";
-import session from "express-session";
 import passport from "passport";
-import { createClient } from "redis";
-import { AppModule } from "../../src/app.module.js";
+import { createApp } from "../../src/bootstrap.js";
 import { loadEnv, type Env } from "../../src/config/env.js";
 import { CurrentUser } from "../../src/auth/current-user.decorator.js";
-import { RedisIoAdapter } from "../../src/live/redis-io.adapter.js";
 import { PrismaService } from "../../src/prisma/prisma.service.js";
-import {
-  configureApp,
-  SESSION_TTL_SECONDS,
-} from "../../src/session/session.setup.js";
 
 export const servicesUp = Boolean(
   process.env.TEST_DATABASE_URL && process.env.TEST_VALKEY_URL,
@@ -76,36 +68,34 @@ export interface TestApp {
 
 export interface TestAppOptions {
   env?: Env;
-  store?: session.Store;
   prisma?: unknown;
-  valkeyUrl?: string;
   controllers?: Type[];
+  /** Runs the valkey session store and socket.io adapter; default is memory sessions. */
+  valkey?: boolean;
 }
 
 export async function createTestApp(
   options: TestAppOptions = {},
 ): Promise<TestApp> {
   const env = options.env ?? testEnv();
-  const builder = Test.createTestingModule({
-    imports: [AppModule.register(env)],
-    controllers: [WhoAmIController, ...(options.controllers ?? [])],
+  const created = await createApp(env, {
+    memory: !options.valkey,
+    async build(module) {
+      const builder = Test.createTestingModule({
+        imports: [module],
+        controllers: [WhoAmIController, ...(options.controllers ?? [])],
+      });
+      if (options.prisma)
+        builder.overrideProvider(PrismaService).useValue(options.prisma);
+      const moduleRef = await builder.compile();
+      return moduleRef.createNestApplication<NestExpressApplication>();
+    },
   });
-  if (options.prisma)
-    builder.overrideProvider(PrismaService).useValue(options.prisma);
-  const moduleRef = await builder.compile();
-  const app = moduleRef.createNestApplication<NestExpressApplication>();
-  configureApp(app, env, options.store ?? new session.MemoryStore());
-  const adapter = options.valkeyUrl ? new RedisIoAdapter(app) : undefined;
-  if (adapter && options.valkeyUrl) {
-    await adapter.connectToRedis(options.valkeyUrl);
-    app.useWebSocketAdapter(adapter);
-  }
-  await app.init();
+  await created.app.init();
   return {
-    app,
+    app: created.app,
     async close() {
-      await app.close();
-      await adapter?.disconnect();
+      await created.close();
       // passport keeps serializers in a process-wide list; a closed app's would answer for the next one
       const registry = passport as unknown as {
         _serializers: unknown[];
@@ -119,23 +109,15 @@ export async function createTestApp(
 
 /** A valkey-backed instance as main.ts builds it, listening on a free port. */
 export async function createClusterNode() {
-  const env = testEnv({ TEST_LOGIN: "1" });
-  const client = createClient({ url: env.valkeyUrl });
-  await client.connect();
-  const store = new RedisStore({
-    client,
-    prefix: "waifu:test:",
-    ttl: SESSION_TTL_SECONDS,
+  const node = await createTestApp({
+    env: testEnv({ TEST_LOGIN: "1" }),
+    valkey: true,
   });
-  const node = await createTestApp({ env, store, valkeyUrl: env.valkeyUrl });
   await node.app.listen(0);
   const url = await node.app.getUrl();
   return {
     app: node.app,
     url: url.replace("[::1]", "localhost"),
-    async close() {
-      await node.close();
-      await client.close();
-    },
+    close: node.close,
   };
 }

@@ -20,4 +20,5 @@ export interface AppEnv {
  * @param baseUrl origin of the server
  * @returns the socket, already connecting
  */
-export const createLiveSocket = (baseUrl: string): LiveSocket => io(baseUrl, { transports: ["websocket"] });
+export const createLiveSocket = (baseUrl: string): LiveSocket =>
+  io(baseUrl, { transports: ["websocket"] });

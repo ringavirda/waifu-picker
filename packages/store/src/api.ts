@@ -129,7 +129,7 @@ export const api = createApi({
     }),
 
     getUser: build.query<UserProfile, string>({
-      query: (id) => `/api/users/${id}`,
+      query: (id) => `/api/users/${encodeURIComponent(id)}`,
     }),
 
     listPolls: build.query<PollSummary[], void>({
@@ -157,7 +157,7 @@ export const api = createApi({
     }),
 
     getPoll: build.query<PollView, string>({
-      query: (id) => `/api/polls/${id}`,
+      query: (id) => `/api/polls/${encodeURIComponent(id)}`,
       providesTags: (_result, _error, id) => [{ type: "Poll", id }],
       onCacheEntryAdded: async (
         id,
@@ -199,7 +199,10 @@ export const api = createApi({
     }),
 
     deletePoll: build.mutation<void, string>({
-      query: (id) => ({ url: `/api/polls/${id}`, method: "DELETE" }),
+      query: (id) => ({
+        url: `/api/polls/${encodeURIComponent(id)}`,
+        method: "DELETE",
+      }),
       onQueryStarted: async (id, { dispatch, queryFulfilled }) => {
         await queryFulfilled;
         dispatch(
@@ -213,7 +216,7 @@ export const api = createApi({
 
     vote: build.mutation<PollView, { pollId: string; agentId: string }>({
       query: ({ pollId, agentId }) => ({
-        url: `/api/polls/${pollId}/votes`,
+        url: `/api/polls/${encodeURIComponent(pollId)}/votes`,
         method: "POST",
         body: { agentId },
       }),
@@ -224,7 +227,7 @@ export const api = createApi({
     }),
 
     getLikes: build.query<LikeState, Target>({
-      query: ({ type, id }) => `/api/likes/${type}/${id}`,
+      query: ({ type, id }) => `/api/likes/${type}/${encodeURIComponent(id)}`,
       providesTags: (_result, _error, target) => [
         { type: "Likes", id: targetKey(target) },
       ],
@@ -255,7 +258,7 @@ export const api = createApi({
 
     setLike: build.mutation<LikeState, { target: Target; liked: boolean }>({
       query: ({ target, liked }) => ({
-        url: `/api/likes/${target.type}/${target.id}`,
+        url: `/api/likes/${target.type}/${encodeURIComponent(target.id)}`,
         method: liked ? "PUT" : "DELETE",
       }),
       onQueryStarted: async ({ target }, { dispatch, queryFulfilled }) => {
@@ -265,7 +268,8 @@ export const api = createApi({
     }),
 
     getComments: build.query<CommentView[], Target>({
-      query: ({ type, id }) => `/api/comments/${type}/${id}`,
+      query: ({ type, id }) =>
+        `/api/comments/${type}/${encodeURIComponent(id)}`,
       providesTags: (_result, _error, target) => [
         { type: "Comments", id: targetKey(target) },
       ],
@@ -301,7 +305,7 @@ export const api = createApi({
 
     addComment: build.mutation<CommentView, { target: Target } & CommentBody>({
       query: ({ target, text }) => ({
-        url: `/api/comments/${target.type}/${target.id}`,
+        url: `/api/comments/${target.type}/${encodeURIComponent(target.id)}`,
         method: "POST",
         body: { text },
       }),
@@ -316,7 +320,10 @@ export const api = createApi({
     }),
 
     deleteComment: build.mutation<void, { target: Target; id: string }>({
-      query: ({ id }) => ({ url: `/api/comments/${id}`, method: "DELETE" }),
+      query: ({ id }) => ({
+        url: `/api/comments/${encodeURIComponent(id)}`,
+        method: "DELETE",
+      }),
       onQueryStarted: async ({ target, id }, { dispatch, queryFulfilled }) => {
         await queryFulfilled;
         dispatch(

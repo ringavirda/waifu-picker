@@ -26,7 +26,7 @@ export default defineConfig(({ mode }) => {
       port: Number(env.WEB_PORT ?? 5173),
       strictPort: true,
       proxy: {
-        "/api": api,
+        "/api": { target: api, changeOrigin: false },
         "/socket.io": { target: api, ws: true },
         "/zzz": `http://localhost:${env.CACHE_PORT ?? 8081}`,
       },

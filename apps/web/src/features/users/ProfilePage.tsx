@@ -3,7 +3,9 @@ import { Link, useParams } from "react-router";
 
 export function ProfilePage() {
   const { id = "" } = useParams();
-  const { data: profile, isLoading } = useGetUserQuery(id);
+  const { data: profile, isLoading } = useGetUserQuery(id, {
+    refetchOnMountOrArgChange: true,
+  });
 
   if (isLoading) return <p>Loading profile...</p>;
   if (!profile) {
@@ -37,7 +39,7 @@ export function ProfilePage() {
         ) : (
           <ul className="space-y-1">
             {polls.map((poll) => (
-              <li key={poll.id}>
+              <li key={poll.id} className="wrap-anywhere">
                 <Link to={`/polls/${poll.id}`}>{poll.title}</Link>
               </li>
             ))}

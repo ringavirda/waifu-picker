@@ -20,12 +20,13 @@ const hasStatus = (error: unknown, status: number): boolean =>
 export function PollPage() {
   const { id = "" } = useParams();
   const navigate = useNavigate();
-  const { data: poll, isLoading, error } = useGetPollQuery(id);
+  const { data: poll, isLoading, error, refetch } = useGetPollQuery(id);
   const { data: agents } = useGetAgentsQuery();
   const [vote, voting] = useVoteMutation();
   const [deletePoll] = useDeletePollMutation();
   const user = useAppSelector((state) => state.session.user);
   const [copied, setCopied] = useState(false);
+  const [deleteFailed, setDeleteFailed] = useState(false);
 
   if (isLoading) return <p>Loading poll...</p>;
   if (!poll) {
@@ -48,15 +49,24 @@ export function PollPage() {
     setCopied(true);
   };
 
+  const cast = async (agentId: string) => {
+    const result = await vote({ pollId: poll.id, agentId });
+    if ("error" in result && hasStatus(result.error, 409)) refetch();
+  };
+
   const remove = async () => {
-    await deletePoll(poll.id);
+    const result = await deletePoll(poll.id);
+    if ("error" in result) {
+      setDeleteFailed(true);
+      return;
+    }
     navigate("/polls");
   };
 
   return (
     <article className="space-y-4">
-      <h1 className="text-2xl font-bold">{poll.title}</h1>
-      {poll.description && <p>{poll.description}</p>}
+      <h1 className="text-2xl font-bold wrap-anywhere">{poll.title}</h1>
+      {poll.description && <p className="wrap-anywhere">{poll.description}</p>}
       <p className="text-sm text-gray-500">
         by <Link to={`/users/${poll.author.id}`}>{poll.author.name}</Link>
       </p>
@@ -89,7 +99,7 @@ export function PollPage() {
                 <button
                   type="button"
                   disabled={voting.isLoading}
-                  onClick={() => vote({ pollId: poll.id, agentId })}
+                  onClick={() => cast(agentId)}
                   className="bg-primary cursor-pointer rounded px-3 py-1 text-white disabled:opacity-50"
                 >
                   Vote
@@ -106,6 +116,10 @@ export function PollPage() {
       {hasStatus(voting.error, 409) && (
         <p role="alert">You already voted in this poll</p>
       )}
+      {voting.isError && !hasStatus(voting.error, 409) && (
+        <p role="alert">Your vote did not go through. Try again.</p>
+      )}
+      {deleteFailed && <p role="alert">The poll could not be deleted.</p>}
       <div className="flex flex-wrap items-center gap-3">
         <LikeButton target={{ type: "poll", id: poll.id }} />
         <button

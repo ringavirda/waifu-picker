@@ -45,5 +45,7 @@ export function UserMenu() {
     );
   }
   const returnTo = encodeURIComponent(pathname + search);
-  return <a href={`/api/auth/google?returnTo=${returnTo}`}>Sign in</a>;
+  return (
+    <a href={`/api/auth/google?returnTo=${returnTo}`}>Sign in with Google</a>
+  );
 }

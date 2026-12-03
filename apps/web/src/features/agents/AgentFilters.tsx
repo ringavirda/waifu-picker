@@ -60,7 +60,7 @@ export function AgentFilters({ agents, filters }: Props) {
         placeholder="Search"
         value={filters.q}
         onChange={(event) => change("q", event.target.value, true)}
-        className="min-w-0 flex-1 rounded border border-gray-300 bg-white px-2 py-1"
+        className="w-full rounded border border-gray-300 bg-white px-2 py-1 sm:w-auto sm:flex-1"
       />
       {select(
         "element",

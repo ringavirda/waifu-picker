@@ -33,7 +33,10 @@ export function PollsPage() {
             key={poll.id}
             className="rounded-lg border border-gray-200 bg-white p-3"
           >
-            <Link to={`/polls/${poll.id}`} className="font-semibold">
+            <Link
+              to={`/polls/${poll.id}`}
+              className="font-semibold wrap-anywhere"
+            >
               {poll.title}
             </Link>
             <div className="text-sm text-gray-500">

@@ -35,7 +35,7 @@ export function HomePage() {
           </h1>
           <p className="text-muted max-w-xl text-lg xl:text-xl">
             Pick and vote for Zenless Zone Zero agents, and like and comment on
-            them. It is a teaching example of a modern web app.
+            them.
           </p>
           <div className="flex flex-wrap gap-3">
             <Link to="/agents" className="btn btn-primary px-6 py-3">

@@ -46,7 +46,7 @@ same way.
 
 ## Requirements
 
-- Node.js 24 (`.nvmrc`), and pnpm: run `corepack enable` once.
+- Node.js 24 (`engines` in `package.json`), and pnpm: run `corepack enable` once.
 - Docker with compose, for the cluster and for the database during development.
 
 ## The cluster

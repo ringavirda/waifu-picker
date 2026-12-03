@@ -28,7 +28,7 @@ const pick = (agents: Agent[], today: Date) => {
 
 describe("birthdayOf", () => {
   it("reads MM-DD from the datamined table, undefined when unknown", () => {
-    expect([birthdayOf("1011"), birthdayOf("1381")]).toEqual([
+    expect([birthdayOf("1011"), birthdayOf("1551")]).toEqual([
       { month: 2, day: 20 },
       undefined,
     ]);

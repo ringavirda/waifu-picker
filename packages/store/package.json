@@ -1,0 +1,38 @@
+{
+  "name": "@waifu-picker/store",
+  "private": true,
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "clean": "rimraf dist"
+  },
+  "dependencies": {
+    "@reduxjs/toolkit": "^2.16.0",
+    "@waifu-picker/contracts": "workspace:*",
+    "@waifu-picker/zzz": "workspace:*",
+    "react": "catalog:",
+    "react-redux": "^9.3.1",
+    "socket.io-client": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@waifu-picker/config": "workspace:*",
+    "rimraf": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

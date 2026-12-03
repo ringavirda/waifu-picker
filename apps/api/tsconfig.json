@@ -1,0 +1,9 @@
+{
+  "extends": "@waifu-picker/config/tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true
+  },
+  "include": ["src", "test", "prisma", "*.ts"]
+}

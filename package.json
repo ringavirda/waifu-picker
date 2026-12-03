@@ -1,36 +1,24 @@
 {
   "name": "waifu-picker",
-  "packageManager": "yarn@4.11.0",
-  "workspaces": [
-    "apps/*",
-    "packages/*"
-  ],
-  "scripts": {
-    "build:wp-plain": "node scripts/build-wp-plain.js",
-    "build:wp-react": "node scripts/build-wp-react.js",
-    "build:all": "yarn build:wp-plain && yarn build:wp-react",
-    "start:wp-plain": "node dist/wp-plain/main.bundle.js",
-    "start:wp-react": "node dist/wp-react/main.bundle.js",
-    "send:pi": "node scripts/send-to-pi.js"
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.11.2",
+  "engines": {
+    "node": ">=24"
   },
-  "dependencies": {
-    "reflect-metadata": "^0.2.2",
-    "sharp": "^0.34.5"
+  "scripts": {
+    "build": "pnpm -r build",
+    "dev": "pnpm --filter \"./packages/*\" build && pnpm --parallel --filter \"./apps/*\" --filter \"./packages/*\" dev",
+    "lint": "eslint .",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "format": "prettier --write .",
+    "clean": "pnpm -r clean"
   },
   "devDependencies": {
-    "@nx/eslint": "22.2.1",
-    "@nx/vite": "22.2.1",
-    "@nx/web": "22.2.1",
-    "@nx/webpack": "22.2.1",
-    "@vitest/ui": "^4.0.0",
-    "eslint": "^9.39.1",
-    "http-server": "^14.1.1",
-    "jiti": "2.4.2",
-    "nx": "22.2.1",
-    "prettier": "^3.6.2",
-    "typesync": "^0.14.3",
-    "vite": "^7.0.0",
-    "vitest": "^4.0.0",
-    "webpack-cli": "^5.1.4"
+    "@waifu-picker/config": "workspace:*",
+    "eslint": "^10.16.0",
+    "prettier": "^3.9.10",
+    "typescript": "catalog:"
   }
 }

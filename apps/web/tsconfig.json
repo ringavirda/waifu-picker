@@ -1,0 +1,4 @@
+{
+  "extends": "@waifu-picker/config/tsconfig.react.json",
+  "include": ["src"]
+}

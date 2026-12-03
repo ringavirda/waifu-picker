@@ -1,8 +1,0 @@
-{
-  "extends": "../tsconfig.json",
-  "compilerOptions": {
-    "outDir": "../dist/lib/cjs",
-    "module": "CommonJS",
-    "noEmit": false
-  }
-}

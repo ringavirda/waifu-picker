@@ -8,6 +8,7 @@ import {
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 
+import { Comments } from "../comments/Comments";
 import { LikeButton } from "../likes/LikeButton";
 
 const hasStatus = (error: unknown, status: number): boolean =>
@@ -124,6 +125,7 @@ export function PollPage() {
           </button>
         )}
       </div>
+      <Comments target={{ type: "poll", id: poll.id }} />
       <p>
         <Link to="/polls">Back to the polls</Link>
       </p>

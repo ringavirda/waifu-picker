@@ -1,6 +1,7 @@
 import { useGetAgentsQuery } from "@waifu-picker/store";
 import { Link, useParams } from "react-router";
 
+import { Comments } from "../comments/Comments";
 import { LikeButton } from "../likes/LikeButton";
 
 export function AgentPage() {
@@ -30,6 +31,7 @@ export function AgentPage() {
         className="max-h-[32rem] max-w-full rounded-lg bg-gray-200"
       />
       <LikeButton target={{ type: "agent", id: agent.id }} />
+      <Comments target={{ type: "agent", id: agent.id }} />
       <p>
         <Link to="/agents">Back to the agents</Link>
       </p>

@@ -5,7 +5,7 @@ only; server data, session and live updates come from `@waifu-picker/store`, age
 data and filter rules from `@waifu-picker/zzz`, colors from `@waifu-picker/tokens`.
 
     src/app        router, store, root layout
-    src/pages      home, privacy, not found
+    src/pages      home, about, privacy, not found
     src/features   agents, polls, comments, likes, favorites, users
 
 Commands, from the repository root:

@@ -26,6 +26,9 @@ export function RootLayout() {
             <NavLink to="/polls" className={navClass}>
               Polls
             </NavLink>
+            <NavLink to="/about" className={navClass}>
+              About
+            </NavLink>
           </nav>
           <div className="ml-auto flex items-center gap-2 sm:gap-3">
             <ThemeToggle />

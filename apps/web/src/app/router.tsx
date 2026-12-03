@@ -6,6 +6,7 @@ import { NewPollPage } from "../features/polls/NewPollPage";
 import { PollPage } from "../features/polls/PollPage";
 import { PollsPage } from "../features/polls/PollsPage";
 import { ProfilePage } from "../features/users/ProfilePage";
+import { AboutPage } from "../pages/AboutPage";
 import { HomePage } from "../pages/HomePage";
 import { NotFoundPage } from "../pages/NotFoundPage";
 import { PrivacyPage } from "../pages/PrivacyPage";
@@ -26,6 +27,7 @@ export const router = createBrowserRouter([
           { path: "polls/new", Component: NewPollPage },
           { path: "polls/:id", Component: PollPage },
           { path: "users/:id", Component: ProfilePage },
+          { path: "about", Component: AboutPage },
           { path: "privacy", Component: PrivacyPage },
           { path: "*", Component: NotFoundPage },
         ],

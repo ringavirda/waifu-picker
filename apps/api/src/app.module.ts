@@ -1,7 +1,20 @@
-import { Module } from "@nestjs/common";
+import { type DynamicModule, Module } from "@nestjs/common";
+import { AuthModule } from "./auth/auth.module.js";
+import { ENV, type Env } from "./config/env.js";
 import { HealthController } from "./health/health.controller.js";
+import { LiveModule } from "./live/live.module.js";
+import { PrismaModule } from "./prisma/prisma.module.js";
 
-@Module({
-  controllers: [HealthController],
-})
-export class AppModule {}
+@Module({})
+export class AppModule {
+  static register(env: Env): DynamicModule {
+    return {
+      module: AppModule,
+      imports: [PrismaModule, LiveModule, AuthModule.register(env.testLogin)],
+      controllers: [HealthController],
+      providers: [{ provide: ENV, useValue: env }],
+      exports: [ENV],
+      global: true,
+    };
+  }
+}

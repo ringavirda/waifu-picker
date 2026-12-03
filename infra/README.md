@@ -5,7 +5,8 @@ Everything the cluster is made of, besides the code.
     nginx/proxy.conf   the entry: round robin over the api replicas, /socket.io, /zzz, write limit
     nginx/web.conf     the built site, with the single-page fallback to index.html
     nginx/cache.conf   the cache of the Enka agent data and icons
-    docker/            Dockerfiles of web and api, built with the repository root as context
+    docker/            Dockerfiles of web and api, built with the repository root as context,
+                       each with its own <name>.Dockerfile.dockerignore beside it
     compose.dev.yaml   publishes db, valkey and cache on 127.0.0.1 for pnpm dev and the tests
     compose.test.yaml  switches the test login on
     compose.pi.yaml    the server overlay: no published port, joins the `edge` network

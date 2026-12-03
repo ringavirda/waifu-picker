@@ -1,0 +1,12 @@
+import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaClient } from "../generated/prisma/client.js";
+import { seedPolls } from "./seed-polls.js";
+
+const prisma = new PrismaClient({
+  adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
+});
+try {
+  await seedPolls(prisma);
+} finally {
+  await prisma.$disconnect();
+}

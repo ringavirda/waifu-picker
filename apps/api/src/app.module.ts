@@ -2,7 +2,9 @@ import { type DynamicModule, Module } from "@nestjs/common";
 import { AuthModule } from "./auth/auth.module.js";
 import { ENV, type Env } from "./config/env.js";
 import { HealthController } from "./health/health.controller.js";
+import { LikesModule } from "./likes/likes.module.js";
 import { LiveModule } from "./live/live.module.js";
+import { PollsModule } from "./polls/polls.module.js";
 import { PrismaModule } from "./prisma/prisma.module.js";
 
 @Module({})
@@ -10,7 +12,13 @@ export class AppModule {
   static register(env: Env): DynamicModule {
     return {
       module: AppModule,
-      imports: [PrismaModule, LiveModule, AuthModule.register(env.testLogin)],
+      imports: [
+        PrismaModule,
+        LiveModule,
+        AuthModule.register(env.testLogin),
+        PollsModule,
+        LikesModule,
+      ],
       controllers: [HealthController],
       providers: [{ provide: ENV, useValue: env }],
       exports: [ENV],

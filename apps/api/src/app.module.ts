@@ -1,5 +1,6 @@
 import { type DynamicModule, Module } from "@nestjs/common";
 import { AuthModule } from "./auth/auth.module.js";
+import { CommentsModule } from "./comments/comments.module.js";
 import { ENV, type Env } from "./config/env.js";
 import { HealthController } from "./health/health.controller.js";
 import { LikesModule } from "./likes/likes.module.js";
@@ -18,6 +19,7 @@ export class AppModule {
         AuthModule.register(env.testLogin),
         PollsModule,
         LikesModule,
+        CommentsModule,
       ],
       controllers: [HealthController],
       providers: [{ provide: ENV, useValue: env }],

@@ -1,67 +1,104 @@
-import { useGetUserQuery } from "@waifu-picker/store";
+import { useGetAgentsQuery, useGetUserQuery } from "@waifu-picker/store";
 import { Link, useParams } from "react-router";
+
+import { ChartIcon } from "../../ui/icons";
+import { Empty, Loading } from "../../ui/states";
+import { PollCard } from "../polls/PollCard";
+import { Avatar } from "./Avatar";
 
 export function ProfilePage() {
   const { id = "" } = useParams();
   const { data: profile, isLoading } = useGetUserQuery(id, {
     refetchOnMountOrArgChange: true,
   });
+  const { data: agents } = useGetAgentsQuery();
 
-  if (isLoading) return <p>Loading profile...</p>;
+  if (isLoading) return <Loading>Loading profile...</Loading>;
   if (!profile) {
     return (
-      <p>
-        No such user. <Link to="/polls">Back to the polls</Link>
-      </p>
+      <Empty title="No such user.">
+        <Link to="/polls">Back to the polls</Link>
+      </Empty>
     );
   }
 
   const { user, polls, comments } = profile;
+  const byId = new Map(agents?.map((a) => [a.id, a]));
   return (
-    <article className="space-y-6">
-      <header className="flex items-center gap-3">
-        {user.avatarUrl ? (
-          <img
-            src={user.avatarUrl}
-            alt=""
-            referrerPolicy="no-referrer"
-            className="h-16 w-16 rounded-full bg-gray-200"
-          />
-        ) : (
-          <div className="h-16 w-16 rounded-full bg-gray-200" />
-        )}
-        <h1 className="min-w-0 truncate text-2xl font-bold">{user.name}</h1>
+    <article className="space-y-10">
+      <header className="panel flex items-center gap-5 p-6">
+        <Avatar
+          url={user.avatarUrl}
+          name={user.name}
+          className="h-20 w-20 text-3xl"
+        />
+        <div className="min-w-0 space-y-1">
+          <h1 className="truncate text-3xl font-bold tracking-tight">
+            {user.name}
+          </h1>
+          <p className="text-muted text-sm">
+            {polls.length} {polls.length === 1 ? "poll" : "polls"},{" "}
+            {comments.length} {comments.length === 1 ? "comment" : "comments"}
+          </p>
+        </div>
       </header>
-      <section className="space-y-2">
-        <h2 className="text-lg font-semibold">Polls</h2>
+      <section className="space-y-4">
+        <h2 className="text-2xl font-bold tracking-tight">Polls</h2>
         {polls.length === 0 ? (
-          <p className="text-gray-500">No polls yet.</p>
+          <Empty title="No polls yet." />
         ) : (
-          <ul className="space-y-1">
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
             {polls.map((poll) => (
-              <li key={poll.id} className="wrap-anywhere">
-                <Link to={`/polls/${poll.id}`}>{poll.title}</Link>
+              <li key={poll.id}>
+                <PollCard poll={poll} agents={byId} />
               </li>
             ))}
           </ul>
         )}
       </section>
-      {comments.length > 0 && (
-        <section className="space-y-2">
-          <h2 className="text-lg font-semibold">Comments</h2>
-          <ul className="space-y-2">
-            {comments.map((comment) => (
-              <li key={comment.id} className="break-words">
-                <Link
-                  to={`/${comment.target.type === "poll" ? "polls" : "agents"}/${comment.target.id}`}
-                >
-                  {comment.text}
-                </Link>
-              </li>
-            ))}
+      <section className="space-y-4">
+        <h2 className="text-2xl font-bold tracking-tight">Comments</h2>
+        {comments.length === 0 ? (
+          <Empty title="No comments yet." />
+        ) : (
+          <ul className="space-y-3">
+            {comments.map((comment) => {
+              const agent =
+                comment.target.type === "agent"
+                  ? byId.get(comment.target.id)
+                  : undefined;
+              return (
+                <li key={comment.id} className="panel flex gap-4 p-4">
+                  {agent ? (
+                    <img
+                      src={agent.iconUrl}
+                      alt=""
+                      loading="lazy"
+                      className="bg-raised h-10 w-10 shrink-0 rounded-full"
+                    />
+                  ) : (
+                    <span className="bg-raised text-muted flex h-10 w-10 shrink-0 items-center justify-center rounded-full">
+                      <ChartIcon />
+                    </span>
+                  )}
+                  <div className="min-w-0 space-y-1">
+                    <p className="text-muted text-xs">
+                      On {agent ? agent.name : "a poll"},{" "}
+                      {new Date(comment.createdAt).toLocaleString()}
+                    </p>
+                    <Link
+                      to={`/${comment.target.type === "poll" ? "polls" : "agents"}/${comment.target.id}`}
+                      className="text-fg block break-words whitespace-pre-wrap"
+                    >
+                      {comment.text}
+                    </Link>
+                  </div>
+                </li>
+              );
+            })}
           </ul>
-        </section>
-      )}
+        )}
+      </section>
     </article>
   );
 }

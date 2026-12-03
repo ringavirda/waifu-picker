@@ -2,18 +2,104 @@
 @import "@waifu-picker/tokens/theme.css";
 
 @theme {
-  --color-primary: rgb(131, 94, 212);
-  --font-main: system-ui, sans-serif;
+  --font-main: system-ui, "Segoe UI", Roboto, sans-serif;
 }
 
 @layer base {
+  html {
+    color-scheme: dark;
+  }
+
   body {
     font-family: var(--font-main);
-    color: #333333;
-    background-color: #f9f9f9;
+    color: var(--color-fg);
+    background-color: var(--color-page);
   }
 
   a {
     color: var(--color-primary);
+    text-underline-offset: 3px;
+  }
+
+  a:hover {
+    text-decoration: underline;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .panel {
+    border-radius: var(--radius-2xl);
+    border: 1px solid var(--color-line);
+    background-color: var(--color-panel);
+  }
+
+  .btn {
+    display: inline-flex;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    gap: --spacing(2);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-line);
+    background-color: var(--color-raised);
+    padding: --spacing(2) --spacing(4);
+    font-weight: 600;
+    color: var(--color-fg);
+    text-decoration: none;
+    transition:
+      background-color 150ms,
+      border-color 150ms;
+  }
+
+  .btn:hover {
+    border-color: var(--color-muted);
+    text-decoration: none;
+  }
+
+  .btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  .btn-primary {
+    border-color: var(--color-primary);
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+
+  .btn-primary:hover {
+    border-color: var(--color-fg);
+    background-color: color-mix(in oklab, var(--color-primary) 85%, white);
+  }
+
+  .btn-primary:disabled {
+    border-color: var(--color-line);
+    background-color: var(--color-raised);
+    color: var(--color-muted);
+    opacity: 1;
+  }
+
+  .field {
+    display: block;
+    width: 100%;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-line);
+    background-color: var(--color-raised);
+    padding: --spacing(2) --spacing(3);
+    color: var(--color-fg);
+  }
+
+  .field::placeholder {
+    color: var(--color-muted);
+  }
+
+  .field:focus {
+    border-color: var(--color-primary);
+    outline: none;
   }
 }

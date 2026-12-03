@@ -1,11 +1,15 @@
+import { StarIcon } from "../../ui/icons";
+
 export function FavoriteButton({
   favorite,
   name,
   onToggle,
+  className = "",
 }: {
   favorite: boolean;
   name: string;
   onToggle: () => void;
+  className?: string;
 }) {
   return (
     <button
@@ -14,12 +18,13 @@ export function FavoriteButton({
       aria-label={
         favorite ? `Remove ${name} from favorites` : `Add ${name} to favorites`
       }
+      title={favorite ? "In your favorites" : "Add to favorites"}
       onClick={onToggle}
-      className={`absolute top-2 right-2 cursor-pointer text-xl leading-none ${
-        favorite ? "text-primary" : "text-gray-400"
-      }`}
+      className={`bg-page/70 hover:bg-page flex h-10 w-10 cursor-pointer items-center justify-center rounded-full backdrop-blur transition ${
+        favorite ? "text-rank-s" : "text-fg/80 hover:text-fg"
+      } ${className}`}
     >
-      {favorite ? "♥" : "♡"}
+      <StarIcon filled={favorite} />
     </button>
   );
 }

@@ -7,7 +7,8 @@ import { POLL_LIMITS } from "@waifu-picker/contracts";
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 
-const field = "w-full rounded border border-gray-300 bg-white px-2 py-1";
+import { PageTitle } from "../../ui/PageTitle";
+import { Empty } from "../../ui/states";
 
 export function NewPollPage() {
   const user = useAppSelector((state) => state.session.user);
@@ -22,7 +23,11 @@ export function NewPollPage() {
 
   if (!loaded) return null;
   if (!user) {
-    return <p>Sign in to create a poll.</p>;
+    return (
+      <Empty title="Sign in to create a poll.">
+        <Link to="/polls">Back to the polls</Link>
+      </Empty>
+    );
   }
 
   const needle = search.trim().toLowerCase();
@@ -50,45 +55,76 @@ export function NewPollPage() {
     if (result.data) navigate(`/polls/${result.data.id}`);
   };
 
+  const byId = new Map(agents?.map((a) => [a.id, a]));
+  const full = picked.length >= POLL_LIMITS.optionsMax;
+
   return (
-    <form onSubmit={submit} className="space-y-4">
-      <h1 className="text-2xl font-bold">Create a poll</h1>
-      <label className="block">
-        Title ({title.length}/{POLL_LIMITS.titleMax})
-        <input
-          value={title}
-          maxLength={POLL_LIMITS.titleMax}
-          onChange={(event) => setTitle(event.target.value)}
-          className={field}
-        />
-      </label>
-      <label className="block">
-        Description ({description.length}/{POLL_LIMITS.descriptionMax})
-        <textarea
-          value={description}
-          maxLength={POLL_LIMITS.descriptionMax}
-          onChange={(event) => setDescription(event.target.value)}
-          className={field}
-        />
-      </label>
-      <div>
-        <p>
-          Agents ({picked.length} picked, {POLL_LIMITS.optionsMin} to{" "}
-          {POLL_LIMITS.optionsMax})
+    <form onSubmit={submit} className="mx-auto max-w-3xl space-y-6">
+      <PageTitle title="Create a poll" />
+      <div className="panel space-y-5 p-5 sm:p-6">
+        <label className="block space-y-1.5">
+          <span className="flex justify-between text-sm font-medium">
+            Title
+            <span className="text-muted tabular-nums">
+              {title.length}/{POLL_LIMITS.titleMax}
+            </span>
+          </span>
+          <input
+            value={title}
+            maxLength={POLL_LIMITS.titleMax}
+            onChange={(event) => setTitle(event.target.value)}
+            placeholder="Who is the best Stun agent?"
+            className="field"
+          />
+        </label>
+        <label className="block space-y-1.5">
+          <span className="flex justify-between text-sm font-medium">
+            Description
+            <span className="text-muted tabular-nums">
+              {description.length}/{POLL_LIMITS.descriptionMax}
+            </span>
+          </span>
+          <textarea
+            value={description}
+            maxLength={POLL_LIMITS.descriptionMax}
+            onChange={(event) => setDescription(event.target.value)}
+            rows={3}
+            className="field"
+          />
+        </label>
+      </div>
+      <div className="panel space-y-4 p-5 sm:p-6">
+        <p className="flex justify-between text-sm font-medium">
+          Agents
+          <span className="text-muted">
+            {picked.length} picked, {POLL_LIMITS.optionsMin} to{" "}
+            {POLL_LIMITS.optionsMax}
+          </span>
         </p>
-        <ul className="flex flex-wrap gap-2 py-2">
+        <ul className="flex min-h-10 flex-wrap gap-2">
           {picked.map((id) => (
             <li key={id}>
               <button
                 type="button"
                 onClick={() => toggle(id)}
                 aria-label={`Remove ${nameOf(id)}`}
-                className="bg-primary cursor-pointer rounded px-2 py-1 text-white"
+                className="bg-primary text-on-primary flex cursor-pointer items-center gap-2 rounded-full py-1 pr-3 pl-1 text-sm font-semibold hover:opacity-85"
               >
-                {nameOf(id)} x
+                <img
+                  src={byId.get(id)?.iconUrl}
+                  alt=""
+                  className="bg-page h-7 w-7 rounded-full"
+                />
+                {nameOf(id)}
+                <span aria-hidden="true">x</span>
               </button>
             </li>
           ))}
+          {picked.length === 0 && (
+            <li className="text-muted self-center text-sm">
+              Pick at least {POLL_LIMITS.optionsMin} agents below.
+            </li>
+          )}
         </ul>
         <input
           type="search"
@@ -96,41 +132,44 @@ export function NewPollPage() {
           placeholder="Search agents"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          className={field}
+          className="field"
         />
-        <ul className="mt-2 grid max-h-64 gap-1 overflow-y-auto sm:grid-cols-2">
+        <ul className="grid max-h-80 gap-1.5 overflow-y-auto pr-1 sm:grid-cols-2">
           {matches.map((agent) => (
             <li key={agent.id}>
               <button
                 type="button"
-                disabled={picked.length >= POLL_LIMITS.optionsMax}
+                disabled={full}
                 onClick={() => toggle(agent.id)}
-                className="flex w-full cursor-pointer items-center gap-2 rounded border border-gray-200 bg-white p-1 text-left disabled:opacity-50"
+                className="border-line hover:border-muted hover:bg-raised flex w-full cursor-pointer items-center gap-3 rounded-lg border p-1.5 text-left transition disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <img
                   src={agent.iconUrl}
                   alt=""
                   loading="lazy"
-                  className="h-8 w-8 rounded-full bg-gray-200"
+                  className="bg-raised h-9 w-9 rounded-full"
                 />
-                {agent.name}
+                <span className="font-medium">{agent.name}</span>
+                <span className="text-muted ml-auto pr-2 text-xs">
+                  {agent.element}, {agent.rank}
+                </span>
               </button>
             </li>
           ))}
         </ul>
       </div>
       {isError && (
-        <p role="alert">The poll could not be created. Check the fields.</p>
+        <p role="alert" className="text-danger">
+          The poll could not be created. Check the fields.
+        </p>
       )}
-      <div className="flex items-center gap-4">
-        <button
-          type="submit"
-          disabled={!canSubmit}
-          className="bg-primary cursor-pointer rounded px-4 py-2 text-white disabled:opacity-50"
-        >
+      <div className="flex items-center justify-end gap-3">
+        <Link to="/polls" className="btn">
+          Cancel
+        </Link>
+        <button type="submit" disabled={!canSubmit} className="btn btn-primary">
           Create
         </button>
-        <Link to="/polls">Cancel</Link>
       </div>
     </form>
   );

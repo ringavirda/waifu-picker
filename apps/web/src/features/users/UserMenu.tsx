@@ -5,6 +5,8 @@ import {
 } from "@waifu-picker/store";
 import { Link, useLocation } from "react-router";
 
+import { Avatar } from "./Avatar";
+
 export function UserMenu() {
   useGetMeQuery();
   const { user, loginEnabled, loaded } = useAppSelector(
@@ -13,24 +15,27 @@ export function UserMenu() {
   const [logout] = useLogoutMutation();
   const { pathname, search } = useLocation();
 
-  if (!loaded) return null;
+  if (!loaded) {
+    return (
+      <span className="bg-raised block h-9 w-32 animate-pulse rounded-lg" />
+    );
+  }
   if (user) {
     return (
-      <div className="flex items-center gap-2">
-        {user.avatarUrl && (
-          <img
-            src={user.avatarUrl}
-            alt=""
-            referrerPolicy="no-referrer"
-            className="h-7 w-7 rounded-full"
-          />
-        )}
-        <span>{user.name}</span>
-        <Link to={`/users/${user.id}`}>My profile</Link>
+      <div className="flex items-center gap-3">
+        <Link
+          to={`/users/${user.id}`}
+          title="My profile"
+          className="text-fg hover:bg-raised flex items-center gap-2 rounded-lg py-1 pr-2 pl-1 hover:no-underline"
+        >
+          <Avatar url={user.avatarUrl} name={user.name} className="h-8 w-8" />
+          <span className="max-w-32 truncate font-medium">{user.name}</span>
+          <span className="sr-only">My profile</span>
+        </Link>
         <button
           type="button"
           onClick={() => logout()}
-          className="cursor-pointer underline"
+          className="text-muted hover:text-fg cursor-pointer text-sm"
         >
           Sign out
         </button>
@@ -39,13 +44,18 @@ export function UserMenu() {
   }
   if (!loginEnabled) {
     return (
-      <span className="text-sm text-gray-500">
+      <span className="text-muted text-sm">
         Login is not configured on this server
       </span>
     );
   }
   const returnTo = encodeURIComponent(pathname + search);
   return (
-    <a href={`/api/auth/google?returnTo=${returnTo}`}>Sign in with Google</a>
+    <a
+      href={`/api/auth/google?returnTo=${returnTo}`}
+      className="btn btn-primary py-1.5"
+    >
+      Sign in with Google
+    </a>
   );
 }

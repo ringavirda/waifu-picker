@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: waifu
+          POSTGRES_PASSWORD: local-only
+          POSTGRES_DB: waifu
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U waifu -d waifu"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
+      valkey:
+        image: valkey/valkey:9-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "valkey-cli ping"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
+    env:
+      TEST_DATABASE_URL: postgresql://waifu:local-only@localhost:5432/waifu
+      TEST_VALKEY_URL: redis://localhost:6379
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm build
+      - run: pnpm typecheck
+      - run: pnpm test
+
+  cluster:
+    runs-on: ubuntu-latest
+    env:
+      PROXY_PORT: 8080
+    steps:
+      - uses: actions/checkout@v7
+      - run: cp .env.example .env
+      - run: docker compose -f compose.yaml -f infra/compose.test.yaml up -d --build --wait
+      - run: curl --fail --silent --show-error localhost:8080/api/health
+      - run: curl --fail --silent --show-error --output /dev/null localhost:8080/
+      - if: failure()
+        run: docker compose -f compose.yaml -f infra/compose.test.yaml logs --no-color --tail 100

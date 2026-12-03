@@ -1,0 +1,18 @@
+{
+  "configurations": [
+    {
+      "name": "Debug Web (pnpm dev)",
+      "request": "launch",
+      "type": "msedge",
+      "url": "http://localhost:5173/",
+      "webRoot": "${workspaceFolder}/apps/web"
+    },
+    {
+      "name": "Debug Web (cluster)",
+      "request": "launch",
+      "type": "msedge",
+      "url": "http://localhost:8080/",
+      "webRoot": "${workspaceFolder}/apps/web"
+    }
+  ]
+}

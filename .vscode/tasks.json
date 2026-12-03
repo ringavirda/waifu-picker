@@ -1,0 +1,44 @@
+{
+  "version": "2.0.0",
+  "type": "shell",
+  "presentation": {
+    "reveal": "silent",
+    "panel": "shared"
+  },
+  "tasks": [
+    {
+      "label": "Dev",
+      "command": "pnpm dev",
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Build All",
+      "command": "pnpm build",
+      "problemMatcher": "$tsc",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "Test",
+      "command": "pnpm test",
+      "problemMatcher": [],
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "Cluster Up",
+      "command": "docker compose up --build -d --wait",
+      "problemMatcher": []
+    },
+    {
+      "label": "Cluster Down",
+      "command": "docker compose down",
+      "problemMatcher": []
+    }
+  ]
+}

@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { elementName, slug, toAgents, type ZzzAvatars } from "./zzz.js";
-import { filterAgents, parseAgentFilters } from "./filters.js";
+import {
+  elementName,
+  slug,
+  toAgents,
+  type ZzzAvatars,
+} from "../../src/agents/zzz.js";
+import { filterAgents, parseAgentFilters } from "../../src/agents/filters.js";
 
 const avatars: ZzzAvatars = {
   "1011": {

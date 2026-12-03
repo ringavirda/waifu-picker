@@ -2,11 +2,11 @@
   "name": "@waifu-picker/zzz",
   "private": true,
   "type": "module",
-  "types": "./dist/index.d.ts",
+  "types": "./dist/src/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
     }
   },
   "files": [
@@ -17,7 +17,7 @@
     "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "birthdays": "node scripts/birthdays.js",
+    "birthdays": "node scripts/birthdays.ts",
     "clean": "rimraf dist"
   },
   "devDependencies": {

@@ -25,20 +25,24 @@ contracts, zzz, store and tokens hold no browser code, so another app (React Nat
 later) can reuse them. Every package is named `@waifu-picker/<folder>`, and
 workspaces depend on each other with `workspace:*`.
 
+A package keeps its code in `src`, grouped by area where it has several, its tests in
+`test` mirroring `src`, and data files outside `src`. The api keeps `src` and `test` the
+same way.
+
 ## Where each piece of state lives
 
-| State | Where | File |
-|---|---|---|
-| Form inputs, open menus | component state | `apps/web/src/features/*` |
-| Signed-in user, login switched on or off | `session` slice | `packages/store/src/slices.ts` |
-| Notices | `ui` slice | `packages/store/src/slices.ts` |
-| Polls, votes, likes, comments, profiles | RTK Query cache | `packages/store/src/api.ts` |
-| Live updates into that cache | room subscriptions | `packages/store/src/live.ts` |
-| Agent filters | URL search params | `apps/web/src/features/agents/AgentFilters.tsx` |
-| Light or dark theme | localStorage, key `theme` | `apps/web/src/features/theme/useTheme.ts`, the inline script in `apps/web/index.html` |
-| Favorite agents | localStorage, key `waifu:favorites` | `packages/store/src/favorites.ts`, `apps/web/src/features/favorites/useFavorites.ts` |
-| Everything durable | Postgres | `apps/api/prisma/schema.prisma` |
-| Sessions, live events between api replicas | valkey | `apps/api/src/session`, `apps/api/src/live` |
+| State                                      | Where                               | File                                                                                           |
+| ------------------------------------------ | ----------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Form inputs, open menus                    | component state                     | `apps/web/src/features/*`                                                                      |
+| Signed-in user, login switched on or off   | `session` slice                     | `packages/store/src/state/slices.ts`                                                           |
+| Notices                                    | `ui` slice                          | `packages/store/src/state/slices.ts`                                                           |
+| Polls, votes, likes, comments, profiles    | RTK Query cache                     | `packages/store/src/network/api.ts`                                                            |
+| Live updates into that cache               | room subscriptions                  | `packages/store/src/network/live.ts`                                                           |
+| Agent filters                              | URL search params                   | `apps/web/src/features/agents/AgentFilters.tsx`                                                |
+| Light or dark theme                        | localStorage, key `theme`           | `apps/web/src/features/theme/useTheme.ts`, the inline script in `apps/web/index.html`          |
+| Favorite agents                            | localStorage, key `waifu:favorites` | `packages/store/src/favorites/favorites.ts`, `apps/web/src/features/favorites/useFavorites.ts` |
+| Everything durable                         | Postgres                            | `apps/api/prisma/schema.prisma`                                                                |
+| Sessions, live events between api replicas | valkey                              | `apps/api/src/session`, `apps/api/src/live`                                                    |
 
 ## Requirements
 
@@ -52,15 +56,15 @@ workspaces depend on each other with `workspace:*`.
 
 Then open http://localhost:8080. Seven containers start:
 
-| Service | Image or build | Role |
-|---|---|---|
-| `proxy` | nginx | the only published port (`PROXY_PORT`, 8080), balances the api replicas |
-| `web` | nginx | serves the built site |
-| `api` | `infra/docker/api.Dockerfile` | the Nest server, two replicas |
-| `migrate` | the api image | applies the database migrations, then exits |
-| `db` | postgres:18-alpine | the data |
-| `valkey` | valkey/valkey:9-alpine | sessions and the live bus between the replicas |
-| `cache` | nginx | caches the agent data and icons from Enka |
+| Service   | Image or build                | Role                                                                    |
+| --------- | ----------------------------- | ----------------------------------------------------------------------- |
+| `proxy`   | nginx                         | the only published port (`PROXY_PORT`, 8080), balances the api replicas |
+| `web`     | nginx                         | serves the built site                                                   |
+| `api`     | `infra/docker/api.Dockerfile` | the Nest server, two replicas                                           |
+| `migrate` | the api image                 | applies the database migrations, then exits                             |
+| `db`      | postgres:18-alpine            | the data                                                                |
+| `valkey`  | valkey/valkey:9-alpine        | sessions and the live bus between the replicas                          |
+| `cache`   | nginx                         | caches the agent data and icons from Enka                               |
 
 Try it:
 

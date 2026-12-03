@@ -4,7 +4,7 @@ import {
   readFavorites,
   toggleFavorite,
   type KeyValueStorage,
-} from "./favorites.js";
+} from "../../src/favorites/favorites.js";
 
 const memory = (
   initial?: string,

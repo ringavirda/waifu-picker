@@ -9,7 +9,6 @@ import { ProfilePage } from "../features/users/ProfilePage";
 import { AboutPage } from "../pages/AboutPage";
 import { HomePage } from "../pages/HomePage";
 import { NotFoundPage } from "../pages/NotFoundPage";
-import { PrivacyPage } from "../pages/PrivacyPage";
 import { RootLayout } from "./RootLayout";
 
 export const router = createBrowserRouter([
@@ -28,7 +27,6 @@ export const router = createBrowserRouter([
           { path: "polls/:id", Component: PollPage },
           { path: "users/:id", Component: ProfilePage },
           { path: "about", Component: AboutPage },
-          { path: "privacy", Component: PrivacyPage },
           { path: "*", Component: NotFoundPage },
         ],
       },

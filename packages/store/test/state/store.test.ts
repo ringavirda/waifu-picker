@@ -1,6 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CommentView, PollView } from "@waifu-picker/contracts";
-import { api, createAppStore, holdRoom, type LiveSocket } from "./index.js";
+import {
+  api,
+  createAppStore,
+  holdRoom,
+  type LiveSocket,
+} from "../../src/index.js";
 
 type Handler = (...args: any[]) => void;
 

@@ -6,33 +6,50 @@ import {
   ROOM_PATTERN,
   Target,
   rooms,
-} from "./index.js";
+} from "../src/index.js";
 
 describe("contracts", () => {
   it("CreatePollBody rejects one option", () => {
-    const result = CreatePollBody.safeParse({ title: "Best", options: ["1011"] });
+    const result = CreatePollBody.safeParse({
+      title: "Best",
+      options: ["1011"],
+    });
     expect(result.success).toBe(false);
   });
 
   it("CreatePollBody rejects a repeated agent", () => {
-    const result = CreatePollBody.safeParse({ title: "Best", options: ["1011", "1011"] });
+    const result = CreatePollBody.safeParse({
+      title: "Best",
+      options: ["1011", "1011"],
+    });
     expect(result.success).toBe(false);
   });
 
   it("CreatePollBody trims the title", () => {
-    const result = CreatePollBody.parse({ title: "  Best  ", options: ["1011", "1021"] });
+    const result = CreatePollBody.parse({
+      title: "  Best  ",
+      options: ["1011", "1021"],
+    });
     expect(result.title).toBe("Best");
   });
 
   it("Target rejects a poll id on an agent target", () => {
-    expect(Target.safeParse({ type: "agent", id: "ab12cd34" }).success).toBe(false);
+    expect(Target.safeParse({ type: "agent", id: "ab12cd34" }).success).toBe(
+      false,
+    );
     expect(Target.safeParse({ type: "agent", id: "1011" }).success).toBe(true);
-    expect(Target.safeParse({ type: "poll", id: "ab12cd34" }).success).toBe(true);
+    expect(Target.safeParse({ type: "poll", id: "ab12cd34" }).success).toBe(
+      true,
+    );
   });
 
   it("CommentBody rejects 1001 characters", () => {
-    expect(CommentBody.safeParse({ text: "a".repeat(COMMENT_MAX) }).success).toBe(true);
-    expect(CommentBody.safeParse({ text: "a".repeat(COMMENT_MAX + 1) }).success).toBe(false);
+    expect(
+      CommentBody.safeParse({ text: "a".repeat(COMMENT_MAX) }).success,
+    ).toBe(true);
+    expect(
+      CommentBody.safeParse({ text: "a".repeat(COMMENT_MAX + 1) }).success,
+    ).toBe(false);
   });
 
   it("ROOM_PATTERN rejects poll:../x", () => {

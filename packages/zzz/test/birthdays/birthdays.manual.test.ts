@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import { birthdayOf } from "./birthdays.js";
+import { birthdayOf } from "../../src/birthdays/birthdays.js";
 
-vi.mock("./birthdays.manual.json", () => ({
+vi.mock("../../data/birthdays.manual.json", () => ({
   default: { "1011": "01-02", "1381": "03-04" },
 }));
 

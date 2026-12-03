@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { birthdayOf, formatBirthday, nextBirthday } from "./birthdays.js";
-import type { Agent } from "./zzz.js";
+import {
+  birthdayOf,
+  formatBirthday,
+  nextBirthday,
+} from "../../src/birthdays/birthdays.js";
+import type { Agent } from "../../src/agents/zzz.js";
 
 const agent = (id: string, month?: number, day?: number): Agent => ({
   id,

@@ -1,5 +1,5 @@
 import { ClientEvents } from "@waifu-picker/contracts";
-import type { LiveSocket } from "./env.js";
+import type { LiveSocket } from "../state/env.js";
 
 interface Hold {
   onConnect: () => void;

@@ -1,6 +1,6 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import type { SessionUser } from "@waifu-picker/contracts";
-import { api } from "./api.js";
+import { api } from "../network/api.js";
 
 export interface SessionState {
   user: SessionUser | null;

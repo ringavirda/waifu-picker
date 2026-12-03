@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { themeCss } from "./theme.js";
-import { elements, lightPalette, palette } from "./tokens.js";
+import { themeCss } from "../src/theme.js";
+import { elements, lightPalette, palette } from "../src/tokens.js";
 
 const blocks = () => {
   const [dark, light] = themeCss().split(".light {");

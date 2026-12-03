@@ -1,6 +1,6 @@
-import mined from "./birthdays.json" with { type: "json" };
-import manual from "./birthdays.manual.json" with { type: "json" };
-import type { Agent } from "./zzz.js";
+import mined from "../../data/birthdays.json" with { type: "json" };
+import manual from "../../data/birthdays.manual.json" with { type: "json" };
+import type { Agent } from "../agents/zzz.js";
 
 /** A day of the year without a year. */
 export interface Birthday {

@@ -26,7 +26,10 @@ export interface AgentFilters {
  * @param agents the agents whose elements and roles are valid values
  * @returns the filters, never throws
  */
-export const parseAgentFilters = (params: ParamReader, agents: readonly Agent[]): AgentFilters => {
+export const parseAgentFilters = (
+  params: ParamReader,
+  agents: readonly Agent[],
+): AgentFilters => {
   const known = (name: string, valid: Set<string>): string | null => {
     const value = params.get(name)?.toLowerCase() ?? "";
     return valid.has(value) ? value : null;

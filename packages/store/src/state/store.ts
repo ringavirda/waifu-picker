@@ -1,6 +1,6 @@
 import { configureStore } from "@reduxjs/toolkit";
 import { useDispatch, useSelector } from "react-redux";
-import { api } from "./api.js";
+import { api } from "../network/api.js";
 import type { AppEnv } from "./env.js";
 import { sessionReducer, uiReducer } from "./slices.js";
 

@@ -1,4 +1,4 @@
-import { birthdayOf, type Birthday } from "./birthdays.js";
+import { birthdayOf, type Birthday } from "../birthdays/birthdays.js";
 
 /** One entry of Enka.Network's `avatars.json`, reduced to the fields the app reads. */
 export interface ZzzAvatar {

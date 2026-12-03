@@ -25,7 +25,7 @@ import {
   type ZzzAvatars,
   type ZzzLocs,
 } from "@waifu-picker/zzz";
-import type { AppEnv } from "./env.js";
+import type { AppEnv } from "../state/env.js";
 import { holdRoom } from "./live.js";
 
 const envOf = (extra: unknown): AppEnv => extra as AppEnv;

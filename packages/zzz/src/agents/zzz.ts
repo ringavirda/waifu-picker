@@ -1,31 +1,9 @@
 import { birthdayOf, type Birthday } from "../birthdays/birthdays.js";
+import type { ZzzAvatars } from "./enka.js";
+import { BASE_ELEMENTS, elementName, formatStat, STATS } from "./stats.js";
 
-/** One entry of Enka.Network's `avatars.json`, reduced to the fields the app reads. */
-export interface ZzzAvatar {
-  /** Key into the English locs table. */
-  Name: string;
-  /** 4 is an S-rank agent, 3 an A-rank one. */
-  Rarity: number;
-  ProfessionType: string;
-  /** Element codes; a variant such as `FireFrost` comes with its base element. */
-  ElementTypes: string[];
-  /** Path of the full art, e.g. `/ui/zzz/IconRole01.png`. */
-  Image: string;
-  /** Path of the round icon. */
-  CircleIcon: string;
-  /** Colors as `#rrggbb`. */
-  Colors: { Accent: string; AccentExtra: string };
-  /** Level 1 stats: property id to raw value. */
-  BaseProps: Record<string, number>;
-  /** Property ids of the stats the game highlights for the agent. */
-  HighlightProps: number[];
-}
-
-/** `avatars.json`: agent id to entry. */
-export type ZzzAvatars = Record<string, ZzzAvatar>;
-
-/** `locs.json`: language code to key to text. */
-export type ZzzLocs = Record<string, Record<string, string>>;
+export type { ZzzAvatar, ZzzAvatars, ZzzLocs } from "./enka.js";
+export { elementName } from "./stats.js";
 
 /** One stat of an agent. */
 export interface AgentStat {
@@ -67,13 +45,6 @@ export interface Agent {
 /** Path prefix of Enka's store files on the proxy. */
 export const ZZZ_STORE = "/zzz/store";
 
-const BASE_ELEMENTS = ["Physics", "Fire", "Ice", "Elec", "Ether"];
-
-const ELEMENT_NAMES: Record<string, string> = {
-  Physics: "Physical",
-  Elec: "Electric",
-};
-
 /**
  * Lowercases text and turns every run of other characters into one `-`.
  * @param text any display text
@@ -85,40 +56,8 @@ export const slug = (text: string): string =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 
-/**
- * Display name of an element code.
- * @param code element code from `ElementTypes`
- * @returns `Physical` for `Physics`, `Electric` for `Elec`, any other code unchanged
- */
-export const elementName = (code: string): string =>
-  ELEMENT_NAMES[code] ?? code;
-
 const fileName = (path: string): string =>
   path.slice(path.lastIndexOf("/") + 1);
-
-type Format = "number" | "percent" | "rate";
-
-/** Property id, locs key of its name and how its raw value reads, from Enka's `property.json`. */
-const STATS: [number, string, Format][] = [
-  [11101, "HpMax", "number"],
-  [12101, "Atk", "number"],
-  [13101, "Def", "number"],
-  [12201, "BreakStun", "number"],
-  [20101, "Crit", "percent"],
-  [21101, "CritDmg", "percent"],
-  [23101, "PenRatio", "percent"],
-  [12301, "SkipDefAtk", "number"],
-  [31401, "ElementAbnormalPower", "number"],
-  [31201, "ElementMystery", "number"],
-  [30501, "SpRecover", "rate"],
-  [21301, "SharpCriticalDamage", "percent"],
-];
-
-/** Percent and rate values are stored times 100: 500 is 5%, 120 is 1.2 per second. */
-const formatStat = (raw: number, format: Format): string =>
-  format === "number"
-    ? String(raw)
-    : `${raw / 100}${format === "percent" ? "%" : ""}`;
 
 const genderOf = (key: string): Agent["gender"] => {
   const word = key.split("_")[1];

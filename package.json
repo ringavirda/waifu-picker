@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "packageManager": "pnpm@12.11.2",
+  "prettier": "@waifu-picker/config/prettier",
   "engines": {
     "node": ">=24"
   },
@@ -12,14 +13,13 @@
     "lint": "eslint .",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
-    "format": "prettier --write .",
+    "format": "prettier --write . '!pnpm-lock.yaml'",
     "clean": "pnpm -r clean"
   },
   "devDependencies": {
     "@waifu-picker/config": "workspace:*",
     "eslint": "^10.16.0",
     "prettier": "^3.9.10",
-    "prettier-plugin-tailwindcss": "^0.8.1",
     "typescript": "catalog:"
   }
 }

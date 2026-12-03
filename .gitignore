@@ -9,3 +9,5 @@ apps/api/src/generated/
 
 # Local environment.
 .env
+.env.*
+!.env.example

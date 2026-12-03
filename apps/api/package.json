@@ -2,6 +2,11 @@
   "name": "@waifu-picker/api",
   "private": true,
   "type": "module",
+  "files": [
+    "dist",
+    "prisma",
+    "prisma.config.ts"
+  ],
   "scripts": {
     "build": "prisma generate && tsc -p tsconfig.build.json",
     "dev": "nest start --watch --env-file ../../.env",

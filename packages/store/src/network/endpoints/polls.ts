@@ -4,7 +4,7 @@ import {
   type PollSummary,
   type PollView,
 } from "@waifu-picker/contracts";
-import { authApi as api } from "./auth.js";
+import { baseApi as api } from "../base.js";
 import { follow } from "../cache.js";
 
 const insertPoll = (list: PollSummary[], poll: PollSummary): void => {

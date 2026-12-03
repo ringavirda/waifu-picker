@@ -4,7 +4,7 @@ import {
   type CommentView,
   type Target,
 } from "@waifu-picker/contracts";
-import { likesApi as api } from "./likes.js";
+import { baseApi as api } from "../base.js";
 import { follow, sameTarget, targetKey } from "../cache.js";
 
 const MAX_COMMENTS = 50;

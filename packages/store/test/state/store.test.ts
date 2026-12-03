@@ -1,9 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CommentView, PollView } from "@waifu-picker/contracts";
 import {
-  api,
+  authApi,
+  commentsApi,
   createAppStore,
   holdRoom,
+  likesApi,
+  pollsApi,
   type LiveSocket,
 } from "../../src/index.js";
 
@@ -110,7 +113,7 @@ describe("live rooms", () => {
   it("rejoins held rooms on connect and refetches", async () => {
     routes["GET /api/polls/ab12cd34"] = () => pollView({ "1011": 1 }, 1);
     const { socket, store } = setup();
-    const sub = store.dispatch(api.endpoints.getPoll.initiate("ab12cd34"));
+    const sub = store.dispatch(pollsApi.endpoints.getPoll.initiate("ab12cd34"));
     await sub;
     await vi.waitFor(() => expect(socket.joins("poll:ab12cd34")).toBe(1));
     expect(requests).toHaveLength(1);
@@ -125,7 +128,7 @@ describe("live rooms", () => {
     routes["GET /api/polls/ab12cd34"] = () => pollView({ "1011": 1 }, 1);
     const { socket, store } = setup();
     socket.connected = false;
-    const sub = store.dispatch(api.endpoints.getPoll.initiate("ab12cd34"));
+    const sub = store.dispatch(pollsApi.endpoints.getPoll.initiate("ab12cd34"));
     await sub;
     socket.trigger("connect");
     expect(socket.joins("poll:ab12cd34")).toBe(1);
@@ -141,7 +144,7 @@ describe("live updates", () => {
     routes["GET /api/polls/ab12cd34"] = () =>
       pollView({ "1011": 1, "1021": 0 }, 1);
     const { socket, store } = setup();
-    const sub = store.dispatch(api.endpoints.getPoll.initiate("ab12cd34"));
+    const sub = store.dispatch(pollsApi.endpoints.getPoll.initiate("ab12cd34"));
     await sub;
     await vi.waitFor(() => expect(socket.joins("poll:ab12cd34")).toBe(1));
 
@@ -150,7 +153,7 @@ describe("live updates", () => {
       votes: { "1011": 1, "1021": 4 },
       total: 5,
     });
-    const poll = api.endpoints.getPoll.select("ab12cd34")(
+    const poll = pollsApi.endpoints.getPoll.select("ab12cd34")(
       store.getState(),
     ).data;
     expect(poll?.votes).toEqual({ "1011": 1, "1021": 4 });
@@ -163,13 +166,13 @@ describe("live updates", () => {
     routes["GET /api/likes/agent/1011"] = () => ({ count: 2, liked: true });
     const { socket, store } = setup();
     const target = { type: "agent", id: "1011" } as const;
-    const sub = store.dispatch(api.endpoints.getLikes.initiate(target));
+    const sub = store.dispatch(likesApi.endpoints.getLikes.initiate(target));
     await sub;
     await vi.waitFor(() => expect(socket.joins("agent:1011")).toBe(1));
 
     socket.trigger("likes:changed", { target, count: 7 });
     expect(
-      api.endpoints.getLikes.select(target)(store.getState()).data,
+      likesApi.endpoints.getLikes.select(target)(store.getState()).data,
     ).toEqual({ count: 7, liked: true });
     sub.unsubscribe();
   });
@@ -180,15 +183,17 @@ describe("live updates", () => {
       comment("c1", JSON.parse(body).text);
     const { socket, store } = setup();
     const target = { type: "agent", id: "1011" } as const;
-    const sub = store.dispatch(api.endpoints.getComments.initiate(target));
+    const sub = store.dispatch(
+      commentsApi.endpoints.getComments.initiate(target),
+    );
     await sub;
     await vi.waitFor(() => expect(socket.joins("agent:1011")).toBe(1));
 
     await store.dispatch(
-      api.endpoints.addComment.initiate({ target, text: "Hello" }),
+      commentsApi.endpoints.addComment.initiate({ target, text: "Hello" }),
     );
     socket.trigger("comment:added", comment("c1", "Hello"));
-    const list = api.endpoints.getComments.select(target)(
+    const list = commentsApi.endpoints.getComments.select(target)(
       store.getState(),
     ).data;
     expect(list?.map((c) => c.id)).toEqual(["c1"]);
@@ -202,12 +207,14 @@ describe("live updates", () => {
     ];
     const { socket, store } = setup();
     const target = { type: "agent", id: "1011" } as const;
-    const sub = store.dispatch(api.endpoints.getComments.initiate(target));
+    const sub = store.dispatch(
+      commentsApi.endpoints.getComments.initiate(target),
+    );
     await sub;
     await vi.waitFor(() => expect(socket.joins("agent:1011")).toBe(1));
 
     socket.trigger("comment:deleted", { target, id: "c2" });
-    const list = api.endpoints.getComments.select(target)(
+    const list = commentsApi.endpoints.getComments.select(target)(
       store.getState(),
     ).data;
     expect(list?.map((c) => c.id)).toEqual(["c1"]);
@@ -220,7 +227,7 @@ describe("requests and session", () => {
     routes["GET /api/me"] = () => ({ user: null, loginEnabled: true });
     const socket = new FakeSocket();
     const store = createAppStore({ baseUrl: "http://other.test:9000", socket });
-    await store.dispatch(api.endpoints.getMe.initiate());
+    await store.dispatch(authApi.endpoints.getMe.initiate());
     expect(requests).toEqual(["GET http://other.test:9000/api/me"]);
   });
 
@@ -230,7 +237,7 @@ describe("requests and session", () => {
       loginEnabled: true,
     });
     const { store } = setup();
-    await store.dispatch(api.endpoints.getMe.initiate());
+    await store.dispatch(authApi.endpoints.getMe.initiate());
     expect(store.getState().session).toEqual({
       user: { ...author, isAdmin: false },
       loginEnabled: true,
@@ -245,11 +252,11 @@ describe("requests and session", () => {
     });
     routes["POST /api/auth/logout"] = () => null;
     const { store } = setup();
-    await store.dispatch(api.endpoints.getMe.initiate());
-    await store.dispatch(api.endpoints.logout.initiate());
+    await store.dispatch(authApi.endpoints.getMe.initiate());
+    await store.dispatch(authApi.endpoints.logout.initiate());
     expect(store.getState().session.user).toBeNull();
     expect(
-      api.endpoints.getMe.select()(store.getState()).data?.user,
+      authApi.endpoints.getMe.select()(store.getState()).data?.user,
     ).toBeNull();
   });
 
@@ -259,10 +266,12 @@ describe("requests and session", () => {
     routes["GET /api/likes/agent/1011"] = () => ({ count: 2, liked: true });
     const { store } = setup();
     const target = { type: "agent", id: "1011" } as const;
-    const poll = store.dispatch(api.endpoints.getPoll.initiate("ab12cd34"));
-    const likes = store.dispatch(api.endpoints.getLikes.initiate(target));
+    const poll = store.dispatch(
+      pollsApi.endpoints.getPoll.initiate("ab12cd34"),
+    );
+    const likes = store.dispatch(likesApi.endpoints.getLikes.initiate(target));
     await Promise.all([poll, likes]);
-    await store.dispatch(api.endpoints.logout.initiate());
+    await store.dispatch(authApi.endpoints.logout.initiate());
     await vi.waitFor(() =>
       expect(requests.filter((r) => r.startsWith("GET")).length).toBe(4),
     );

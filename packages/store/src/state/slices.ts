@@ -1,6 +1,6 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import type { SessionUser } from "@waifu-picker/contracts";
-import { api } from "../network/api.js";
+import { authApi } from "../network/endpoints/auth.js";
 
 export interface SessionState {
   user: SessionUser | null;
@@ -19,12 +19,15 @@ const sessionSlice = createSlice({
   reducers: {},
   extraReducers: (builder) => {
     builder
-      .addMatcher(api.endpoints.getMe.matchFulfilled, (state, { payload }) => {
-        state.user = payload.user;
-        state.loginEnabled = payload.loginEnabled;
-        state.loaded = true;
-      })
-      .addMatcher(api.endpoints.logout.matchFulfilled, (state) => {
+      .addMatcher(
+        authApi.endpoints.getMe.matchFulfilled,
+        (state, { payload }) => {
+          state.user = payload.user;
+          state.loginEnabled = payload.loginEnabled;
+          state.loaded = true;
+        },
+      )
+      .addMatcher(authApi.endpoints.logout.matchFulfilled, (state) => {
         state.user = null;
       });
   },

@@ -1,5 +1,5 @@
 import type { MeResponse, UserProfile } from "@waifu-picker/contracts";
-import { agentsApi as api } from "./agents.js";
+import { baseApi as api } from "../base.js";
 
 export const authApi = api.injectEndpoints({
   endpoints: (build) => ({

@@ -1,5 +1,5 @@
 import { rooms, type LikeState, type Target } from "@waifu-picker/contracts";
-import { pollsApi as api } from "./polls.js";
+import { baseApi as api } from "../base.js";
 import { follow, sameTarget, targetKey } from "../cache.js";
 
 export const likesApi = api.injectEndpoints({

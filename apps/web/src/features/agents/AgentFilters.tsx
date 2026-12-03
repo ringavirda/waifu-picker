@@ -82,6 +82,16 @@ export function AgentFilters({ agents, filters }: Props) {
           (a) => a.role,
         ),
       )}
+      <label className="flex items-center gap-1 px-1">
+        <input
+          type="checkbox"
+          checked={filters.favorites}
+          onChange={(event) =>
+            change("fav", event.target.checked ? "1" : "", false)
+          }
+        />
+        Favorites
+      </label>
       {select("rarity", "Rank", filters.rarity, [
         { slug: "s", name: "S" },
         { slug: "a", name: "A" },

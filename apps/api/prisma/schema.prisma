@@ -1,0 +1,80 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum TargetType {
+  agent
+  poll
+}
+
+model User {
+  id        String    @id @default(uuid()) @db.Uuid
+  googleId  String    @unique
+  name      String
+  avatarUrl String?
+  createdAt DateTime  @default(now())
+  polls     Poll[]
+  comments  Comment[]
+}
+
+model Poll {
+  id          String       @id @db.Char(8)
+  title       String       @db.VarChar(80)
+  description String?      @db.VarChar(280)
+  authorId    String       @db.Uuid
+  author      User         @relation(fields: [authorId], references: [id])
+  createdAt   DateTime     @default(now())
+  options     PollOption[]
+  votes       Vote[]
+}
+
+model PollOption {
+  id       String @id @default(uuid()) @db.Uuid
+  pollId   String @db.Char(8)
+  poll     Poll   @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  agentId  String
+  position Int
+  votes    Vote[]
+
+  @@unique([pollId, agentId])
+}
+
+model Vote {
+  id        String     @id @default(uuid()) @db.Uuid
+  pollId    String     @db.Char(8)
+  poll      Poll       @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  optionId  String     @db.Uuid
+  option    PollOption @relation(fields: [optionId], references: [id], onDelete: Cascade)
+  voterKey  String
+  createdAt DateTime   @default(now())
+
+  @@unique([pollId, voterKey])
+}
+
+model Like {
+  id         String     @id @default(uuid()) @db.Uuid
+  targetType TargetType
+  targetId   String
+  voterKey   String
+  createdAt  DateTime   @default(now())
+
+  @@unique([targetType, targetId, voterKey])
+  @@index([targetType, targetId])
+}
+
+model Comment {
+  id         String     @id @default(uuid()) @db.Uuid
+  targetType TargetType
+  targetId   String
+  authorId   String     @db.Uuid
+  author     User       @relation(fields: [authorId], references: [id])
+  text       String     @db.VarChar(1000)
+  createdAt  DateTime   @default(now())
+
+  @@index([targetType, targetId, createdAt])
+}

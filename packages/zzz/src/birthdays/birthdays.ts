@@ -1,5 +1,5 @@
-import mined from "../../data/birthdays.json" with { type: "json" };
-import manual from "../../data/birthdays.manual.json" with { type: "json" };
+import mined from "#data/birthdays.json" with { type: "json" };
+import manual from "#data/birthdays.manual.json" with { type: "json" };
 import type { Agent } from "../agents/zzz.js";
 
 /** A day of the year without a year. */

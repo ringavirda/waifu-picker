@@ -1,3 +1,5 @@
+import { birthdayOf, type Birthday } from "./birthdays.js";
+
 /** One entry of Enka.Network's `avatars.json`, reduced to the fields the app reads. */
 export interface ZzzAvatar {
   /** Key into the English locs table. */
@@ -58,6 +60,8 @@ export interface Agent {
   stats: AgentStat[];
   /** Names of the stats the game highlights for the agent. */
   keyStats: string[];
+  /** Absent for agents neither birthday table knows. */
+  birthday?: Birthday;
 }
 
 /** Path prefix of Enka's store files on the proxy. */
@@ -169,6 +173,7 @@ export const toAgents = (
       keyStats: avatar.HighlightProps.map(statName).filter(
         (label) => label !== undefined,
       ),
+      birthday: birthdayOf(id),
     });
   }
   return agents.sort((a, b) => a.name.localeCompare(b.name));

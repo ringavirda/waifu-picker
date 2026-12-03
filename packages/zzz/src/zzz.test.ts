@@ -156,6 +156,13 @@ describe("toAgents", () => {
     ]);
   });
 
+  it("takes the birthday by id, none when unknown", () => {
+    expect([byId("1011")?.birthday, byId("2011")?.birthday]).toEqual([
+      { month: 2, day: 20 },
+      undefined,
+    ]);
+  });
+
   it("names the highlighted stats, skipping unknown ids", () => {
     expect(byId("1081")?.keyStats).toEqual(["ATK", "PEN Ratio"]);
   });

@@ -17,6 +17,7 @@
     "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "birthdays": "node scripts/birthdays.js",
     "clean": "rimraf dist"
   },
   "devDependencies": {

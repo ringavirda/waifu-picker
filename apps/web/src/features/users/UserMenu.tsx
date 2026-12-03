@@ -25,7 +25,8 @@ export function UserMenu() {
             className="h-7 w-7 rounded-full"
           />
         )}
-        <Link to={`/users/${user.id}`}>{user.name}</Link>
+        <span>{user.name}</span>
+        <Link to={`/users/${user.id}`}>My profile</Link>
         <button
           type="button"
           onClick={() => logout()}

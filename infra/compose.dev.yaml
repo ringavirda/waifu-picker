@@ -1,0 +1,10 @@
+services:
+  db:
+    ports:
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+  valkey:
+    ports:
+      - "127.0.0.1:${VALKEY_PORT:-6379}:6379"
+  cache:
+    ports:
+      - "127.0.0.1:${CACHE_PORT:-8081}:80"

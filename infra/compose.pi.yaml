@@ -1,0 +1,23 @@
+services:
+  proxy:
+    ports: !reset []
+    restart: always
+    networks:
+      default:
+      edge:
+        aliases:
+          - waifu-proxy
+  web:
+    restart: always
+  api:
+    restart: always
+  cache:
+    restart: always
+  db:
+    restart: always
+  valkey:
+    restart: always
+
+networks:
+  edge:
+    external: true

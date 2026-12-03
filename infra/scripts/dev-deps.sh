@@ -1,0 +1,7 @@
+#!/bin/sh
+# Starts db, valkey and cache in Docker and applies the migrations, for pnpm dev.
+set -e
+cd "$(dirname "$0")/../.."
+docker compose -f compose.yaml -f infra/compose.dev.yaml up -d --wait db valkey cache
+cd apps/api
+node --env-file=../../.env node_modules/prisma/build/index.js migrate deploy

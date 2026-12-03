@@ -1,0 +1,96 @@
+name: waifu-picker
+
+x-api: &api
+  build:
+    context: .
+    dockerfile: infra/docker/api.Dockerfile
+  image: waifu-picker/api
+  environment:
+    PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8080}
+    TEST_LOGIN: ${TEST_LOGIN:-}
+    SESSION_SECRET: ${SESSION_SECRET}
+    COOKIE_SECRET: ${COOKIE_SECRET}
+    GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+    GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+    ADMIN_GOOGLE_IDS: ${ADMIN_GOOGLE_IDS:-}
+    DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+    VALKEY_URL: redis://valkey:6379
+
+services:
+  proxy:
+    image: nginx:stable-alpine
+    ports:
+      - "${PROXY_PORT:-8080}:80"
+    volumes:
+      - ./infra/nginx/proxy.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      api:
+        condition: service_healthy
+      web:
+        condition: service_started
+      cache:
+        condition: service_started
+
+  web:
+    build:
+      context: .
+      dockerfile: infra/docker/web.Dockerfile
+    image: waifu-picker/web
+
+  api:
+    <<: *api
+    init: true
+    deploy:
+      replicas: ${API_REPLICAS:-2}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- 127.0.0.1:3000/api/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      valkey:
+        condition: service_healthy
+
+  migrate:
+    <<: *api
+    command: ["node_modules/.bin/prisma", "migrate", "deploy"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  cache:
+    image: nginx:stable-alpine
+    volumes:
+      - ./infra/nginx/cache.conf:/etc/nginx/conf.d/default.conf:ro
+      - zzz-cache:/var/cache/nginx/zzz
+
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    volumes:
+      - pgdata:/var/lib/postgresql
+
+  valkey:
+    image: valkey/valkey:9-alpine
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    volumes:
+      - valkey-data:/data
+
+volumes:
+  pgdata:
+  valkey-data:
+  zzz-cache:

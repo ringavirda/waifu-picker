@@ -88,7 +88,7 @@ export function AgentFilters({ agents, filters }: Props) {
         ),
       )}
       <label
-        className={`btn has-focus-visible:outline-primary flex-1 has-focus-visible:outline-2 sm:flex-none ${filters.favorites ? "border-rank-s text-rank-s" : ""}`}
+        className={`btn has-focus-visible:outline-primary flex-1 has-focus-visible:outline-2 sm:flex-none ${filters.favorites ? "border-star text-star" : ""}`}
       >
         <input
           type="checkbox"
@@ -96,7 +96,7 @@ export function AgentFilters({ agents, filters }: Props) {
           onChange={(event) =>
             change("fav", event.target.checked ? "1" : "", false)
           }
-          className="accent-rank-s h-4 w-4"
+          className="accent-star h-4 w-4"
         />
         Favorites
       </label>

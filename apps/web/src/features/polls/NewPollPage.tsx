@@ -147,7 +147,7 @@ export function NewPollPage() {
                   src={agent.iconUrl}
                   alt=""
                   loading="lazy"
-                  className="bg-raised h-9 w-9 rounded-full"
+                  className="h-9 w-9 rounded-full"
                 />
                 <span className="font-medium">{agent.name}</span>
                 <span className="text-muted ml-auto pr-2 text-xs">

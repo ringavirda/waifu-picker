@@ -14,7 +14,7 @@ export function Avatar({
         src={url}
         alt=""
         referrerPolicy="no-referrer"
-        className={`bg-raised shrink-0 rounded-full ${className}`}
+        className={`shrink-0 rounded-full ${className}`}
       />
     );
   }

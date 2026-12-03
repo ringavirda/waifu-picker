@@ -32,7 +32,7 @@ export function TagBadge({ children }: { children: string }) {
 }
 
 const rankClass = {
-  S: "bg-rank-s text-page",
+  S: "bg-rank-s text-black",
   A: "bg-rank-a text-white",
 };
 

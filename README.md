@@ -31,10 +31,11 @@ workspaces depend on each other with `workspace:*`.
 |---|---|---|
 | Form inputs, open menus | component state | `apps/web/src/features/*` |
 | Signed-in user, login switched on or off | `session` slice | `packages/store/src/slices.ts` |
-| Socket connection, notices | `ui` slice | `packages/store/src/slices.ts` |
+| Notices | `ui` slice | `packages/store/src/slices.ts` |
 | Polls, votes, likes, comments, profiles | RTK Query cache | `packages/store/src/api.ts` |
 | Live updates into that cache | room subscriptions | `packages/store/src/live.ts` |
 | Agent filters | URL search params | `apps/web/src/features/agents/AgentFilters.tsx` |
+| Light or dark theme | localStorage, key `theme` | `apps/web/src/features/theme/useTheme.ts`, the inline script in `apps/web/index.html` |
 | Favorite agents | localStorage, key `waifu:favorites` | `packages/store/src/favorites.ts`, `apps/web/src/features/favorites/useFavorites.ts` |
 | Everything durable | Postgres | `apps/api/prisma/schema.prisma` |
 | Sessions, live events between api replicas | valkey | `apps/api/src/session`, `apps/api/src/live` |

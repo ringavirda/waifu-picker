@@ -74,7 +74,7 @@ export function ProfilePage() {
                       src={agent.iconUrl}
                       alt=""
                       loading="lazy"
-                      className="bg-raised h-10 w-10 shrink-0 rounded-full"
+                      className="h-10 w-10 shrink-0 rounded-full"
                     />
                   ) : (
                     <span className="bg-raised text-muted flex h-10 w-10 shrink-0 items-center justify-center rounded-full">

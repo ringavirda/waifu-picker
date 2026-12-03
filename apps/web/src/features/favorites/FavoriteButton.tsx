@@ -21,7 +21,7 @@ export function FavoriteButton({
       title={favorite ? "In your favorites" : "Add to favorites"}
       onClick={onToggle}
       className={`bg-page/70 hover:bg-page flex h-10 w-10 cursor-pointer items-center justify-center rounded-full backdrop-blur transition ${
-        favorite ? "text-rank-s" : "text-fg/80 hover:text-fg"
+        favorite ? "text-star" : "text-fg/80 hover:text-fg"
       } ${className}`}
     >
       <StarIcon filled={favorite} />

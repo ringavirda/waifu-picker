@@ -10,6 +10,10 @@
     color-scheme: dark;
   }
 
+  html.light {
+    color-scheme: light;
+  }
+
   body {
     font-family: var(--font-main);
     color: var(--color-fg);
@@ -74,7 +78,11 @@
 
   .btn-primary:hover {
     border-color: var(--color-fg);
-    background-color: color-mix(in oklab, var(--color-primary) 85%, white);
+    background-color: color-mix(
+      in oklab,
+      var(--color-primary) 85%,
+      var(--color-fg)
+    );
   }
 
   .btn-primary:disabled {

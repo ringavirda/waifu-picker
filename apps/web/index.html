@@ -9,6 +9,28 @@
       content="Pick and vote for Zenless Zone Zero agents, like them and comment."
     />
     <link rel="icon" href="/favicon.ico" />
+    <script>
+      try {
+        if (localStorage.getItem("theme") === "light") {
+          document.documentElement.classList.add("light");
+        }
+      } catch {}
+    </script>
+    <!-- Page colors from @waifu-picker/tokens, painted before the stylesheet loads. -->
+    <style>
+      html {
+        background: #0d0f14;
+        color: #eef0f4;
+        font-family: system-ui, sans-serif;
+      }
+      html.light {
+        background: #f3f4f7;
+        color: #15171d;
+      }
+      #root > p > a {
+        color: inherit;
+      }
+    </style>
   </head>
   <body>
     <div id="root">

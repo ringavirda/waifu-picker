@@ -30,21 +30,15 @@ const sessionSlice = createSlice({
   },
 });
 
-export type ConnectionState = "connecting" | "connected" | "disconnected";
-
 export interface UiState {
-  connection: ConnectionState;
   /** A message for the user, or null. */
   notice: string | null;
 }
 
 const uiSlice = createSlice({
   name: "ui",
-  initialState: { connection: "connecting", notice: null } as UiState,
+  initialState: { notice: null } as UiState,
   reducers: {
-    setConnection(state, action: PayloadAction<ConnectionState>) {
-      state.connection = action.payload;
-    },
     setNotice(state, action: PayloadAction<string | null>) {
       state.notice = action.payload;
     },
@@ -53,4 +47,4 @@ const uiSlice = createSlice({
 
 export const sessionReducer = sessionSlice.reducer;
 export const uiReducer = uiSlice.reducer;
-export const { setConnection, setNotice } = uiSlice.actions;
+export const { setNotice } = uiSlice.actions;

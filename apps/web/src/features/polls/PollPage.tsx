@@ -108,7 +108,7 @@ export function PollPage() {
                     <img
                       src={agent?.iconUrl}
                       alt={nameOf(agentId)}
-                      className="bg-raised h-14 w-14 rounded-full"
+                      className="h-14 w-14 rounded-full"
                     />
                   </Link>
                   <div className="min-w-0 flex-1 space-y-2">

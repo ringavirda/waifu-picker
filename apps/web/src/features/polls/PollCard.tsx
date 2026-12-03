@@ -35,7 +35,7 @@ export function PollCard({
               alt={agents.get(id)?.name ?? id}
               title={agents.get(id)?.name ?? id}
               loading="lazy"
-              className="bg-raised ring-panel h-9 w-9 rounded-full ring-2"
+              className="ring-panel h-9 w-9 rounded-full ring-2"
             />
           ))}
           {extra > 0 && (

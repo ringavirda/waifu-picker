@@ -1,13 +1,7 @@
-import { useAppSelector } from "@waifu-picker/store";
 import { Link, NavLink, Outlet } from "react-router";
 
+import { ThemeToggle } from "../features/theme/ThemeToggle";
 import { UserMenu } from "../features/users/UserMenu";
-
-const dotColor = {
-  connected: "bg-green-500 shadow-[0_0_8px] shadow-green-500",
-  connecting: "bg-yellow-400 animate-pulse",
-  disconnected: "bg-gray-500",
-};
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
   `rounded-lg px-3 py-1.5 font-medium transition hover:no-underline ${
@@ -15,25 +9,16 @@ const navClass = ({ isActive }: { isActive: boolean }) =>
   }`;
 
 export function RootLayout() {
-  const connection = useAppSelector((state) => state.ui.connection);
   return (
     <div className="flex min-h-screen flex-col">
       <header className="border-line bg-page/85 sticky top-0 z-20 border-b backdrop-blur">
         <div className="mx-auto flex max-w-[120rem] flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 sm:px-6 lg:px-10">
-          <div className="flex items-center gap-2.5">
-            <Link
-              to="/"
-              className="text-fg text-xl font-black tracking-tight italic hover:no-underline"
-            >
-              Waifu <span className="text-primary">Picker</span>
-            </Link>
-            <span
-              role="status"
-              aria-label={`Live updates: ${connection}`}
-              title={`Live updates: ${connection}`}
-              className={`inline-block h-2.5 w-2.5 rounded-full ${dotColor[connection]}`}
-            />
-          </div>
+          <Link
+            to="/"
+            className="text-fg text-xl font-black tracking-tight italic hover:no-underline"
+          >
+            Waifu <span className="text-primary">Picker</span>
+          </Link>
           <nav className="order-last flex w-full gap-1 sm:order-none sm:w-auto">
             <NavLink to="/agents" className={navClass}>
               Agents
@@ -42,7 +27,8 @@ export function RootLayout() {
               Polls
             </NavLink>
           </nav>
-          <div className="ml-auto">
+          <div className="ml-auto flex items-center gap-2 sm:gap-3">
+            <ThemeToggle />
             <UserMenu />
           </div>
         </div>

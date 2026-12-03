@@ -5,6 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Privacy policy - Waifu Picker</title>
     <link rel="icon" href="/favicon.ico" />
+    <script>
+      try {
+        if (localStorage.getItem("theme") === "light") {
+          document.documentElement.classList.add("light");
+        }
+      } catch {}
+    </script>
+    <!-- Page colors from @waifu-picker/tokens, painted before the stylesheet loads. -->
+    <style>
+      html {
+        background: #0d0f14;
+      }
+      html.light {
+        background: #f3f4f7;
+      }
+    </style>
     <link rel="stylesheet" href="/src/styles.css" />
   </head>
   <body>

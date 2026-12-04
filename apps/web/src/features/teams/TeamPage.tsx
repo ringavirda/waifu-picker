@@ -10,7 +10,6 @@ import { Link, useNavigate, useParams } from "react-router";
 import { Empty, Loading } from "../../ui/states";
 import { Comments } from "../comments/Comments";
 import { hasStatus } from "../polls/status";
-import { TeamPortraits } from "./TeamPortraits";
 import { TeamVote } from "./TeamVote";
 
 export function TeamPage() {
@@ -74,7 +73,6 @@ export function TeamPage() {
       </header>
       <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-x-10">
         <section className="space-y-4">
-          <TeamPortraits members={team.members} agents={byId} size="lg" />
           <ul className="grid gap-3 sm:grid-cols-3">
             {team.members.map((member) => {
               const agent = byId.get(member);

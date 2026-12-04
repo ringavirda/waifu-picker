@@ -36,7 +36,7 @@ export function PollCard({
             {poll.teams.slice(0, shownTeams).map((t) => (
               <span key={t.id} className="flex min-w-0 items-center gap-2">
                 <TeamPortraits members={t.members} agents={agents} size="sm" />
-                <span className="max-w-24 truncate text-sm font-medium">
+                <span className="max-w-48 truncate text-sm font-medium">
                   {t.name}
                 </span>
               </span>
@@ -64,7 +64,7 @@ export function PollCard({
             )}
           </div>
         )}
-        <span className="text-primary text-sm font-semibold tabular-nums">
+        <span className="text-primary shrink-0 text-sm font-semibold whitespace-nowrap tabular-nums">
           {poll.total} {poll.total === 1 ? "vote" : "votes"}
         </span>
       </div>

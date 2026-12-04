@@ -8,7 +8,7 @@ interface Props {
   poll: PollView;
   agents: Agent[] | undefined;
   voting: boolean;
-  onVote: (agentId: string) => void;
+  onVote: (option: string) => void;
 }
 
 export function PollOptions({ poll, agents, voting, onVote }: Props) {
@@ -18,23 +18,23 @@ export function PollOptions({ poll, agents, voting, onVote }: Props) {
   return (
     <section className="panel min-w-0 space-y-1 p-2 sm:p-3">
       <ul>
-        {poll.options.map((agentId) => {
-          const team = poll.teams.find((t) => t.id === agentId);
-          const agent = agents?.find((a) => a.id === agentId);
-          const name = team?.name ?? agent?.name ?? agentId;
-          const count = poll.votes[agentId] ?? 0;
+        {poll.options.map((option) => {
+          const team = poll.teams.find((t) => t.id === option);
+          const agent = agents?.find((a) => a.id === option);
+          const name = team?.name ?? agent?.name ?? option;
+          const count = poll.votes[option] ?? 0;
           const share = poll.total > 0 ? (count / poll.total) * 100 : 0;
-          const mine = poll.myVote === agentId;
+          const mine = poll.myVote === option;
           const leading = count > 0 && count === leader;
           return (
             <li
-              key={agentId}
+              key={option}
               className={`flex items-center gap-3 rounded-xl p-3 sm:gap-4 ${
                 mine ? "bg-primary/10 ring-primary/50 ring-1" : ""
               }`}
             >
               {poll.kind === "team" ? (
-                <Link to={`/teams/${agentId}`} className="shrink-0">
+                <Link to={`/teams/${option}`} className="shrink-0">
                   <TeamPortraits
                     members={team?.members ?? []}
                     agents={byId}
@@ -43,7 +43,7 @@ export function PollOptions({ poll, agents, voting, onVote }: Props) {
                 </Link>
               ) : (
                 <Link
-                  to={`/agents/${agent?.slug ?? agentId}`}
+                  to={`/agents/${agent?.slug ?? option}`}
                   className="shrink-0"
                 >
                   <img
@@ -57,7 +57,7 @@ export function PollOptions({ poll, agents, voting, onVote }: Props) {
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="truncate font-semibold">
                     {poll.kind === "team" ? (
-                      <Link to={`/teams/${agentId}`} className="text-fg">
+                      <Link to={`/teams/${option}`} className="text-fg">
                         {name}
                       </Link>
                     ) : (
@@ -71,7 +71,7 @@ export function PollOptions({ poll, agents, voting, onVote }: Props) {
                   </span>
                   <span className="text-muted shrink-0 text-sm tabular-nums">
                     <span
-                      data-testid={`votes-${agentId}`}
+                      data-testid={`votes-${option}`}
                       className="text-fg font-semibold"
                     >
                       {count}
@@ -92,7 +92,7 @@ export function PollOptions({ poll, agents, voting, onVote }: Props) {
                 <button
                   type="button"
                   disabled={voting}
-                  onClick={() => onVote(agentId)}
+                  onClick={() => onVote(option)}
                   className="btn btn-primary shrink-0"
                 >
                   Vote

@@ -7,7 +7,6 @@ import { Link } from "react-router";
 
 import { PageTitle } from "../../ui/PageTitle";
 import { Empty, Loading } from "../../ui/states";
-import { TeamPortraits } from "./TeamPortraits";
 import { TeamVote } from "./TeamVote";
 
 export function TeamsPage() {
@@ -43,11 +42,34 @@ export function TeamsPage() {
             </span>
             <Link
               to={`/teams/${team.id}`}
-              className="min-w-0 flex-1 truncate font-semibold"
+              className="group min-w-0 flex-1 space-y-2 hover:no-underline"
             >
-              {team.name}
+              <span className="block truncate text-lg font-semibold group-hover:underline">
+                {team.name}
+              </span>
+              <span className="flex gap-2 sm:gap-3">
+                {team.members.map((id) => {
+                  const agent = byId.get(id);
+                  return (
+                    <span
+                      key={id}
+                      className="flex w-12 flex-col items-center gap-1 sm:w-16"
+                    >
+                      <img
+                        src={agent?.iconUrl}
+                        alt={agent?.name ?? id}
+                        title={agent?.name ?? id}
+                        loading="lazy"
+                        className="bg-raised h-12 w-12 rounded-full sm:h-16 sm:w-16"
+                      />
+                      <span className="text-muted hidden w-full truncate text-center text-xs sm:block">
+                        {agent?.name ?? id}
+                      </span>
+                    </span>
+                  );
+                })}
+              </span>
             </Link>
-            <TeamPortraits members={team.members} agents={byId} size="sm" />
             <TeamVote team={team} />
           </li>
         ))}

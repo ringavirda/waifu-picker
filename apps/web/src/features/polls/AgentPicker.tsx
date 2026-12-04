@@ -1,5 +1,5 @@
 import type { Agent } from "@waifu-picker/zzz";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 interface Props {
   agents: Agent[] | undefined;
@@ -11,6 +11,13 @@ interface Props {
 
 export function AgentPicker({ agents, picked, onToggle, min, max }: Props) {
   const [search, setSearch] = useState("");
+  const searchRef = useRef<HTMLInputElement>(null);
+
+  const pick = (id: string) => {
+    onToggle(id);
+    setSearch("");
+    searchRef.current?.focus();
+  };
 
   const needle = search.trim().toLowerCase();
   const matches = (agents ?? []).filter(
@@ -61,6 +68,7 @@ export function AgentPicker({ agents, picked, onToggle, min, max }: Props) {
         type="search"
         aria-label="Search agents"
         placeholder="Search agents"
+        ref={searchRef}
         value={search}
         onChange={(event) => setSearch(event.target.value)}
         className="field"
@@ -71,7 +79,7 @@ export function AgentPicker({ agents, picked, onToggle, min, max }: Props) {
             <button
               type="button"
               disabled={full}
-              onClick={() => onToggle(agent.id)}
+              onClick={() => pick(agent.id)}
               className="border-line hover:border-muted hover:bg-raised flex w-full cursor-pointer items-center gap-3 rounded-lg border p-1.5 text-left transition disabled:cursor-not-allowed disabled:opacity-50"
             >
               <img

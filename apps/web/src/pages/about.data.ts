@@ -70,7 +70,7 @@ export const groups: Group[] = [
       {
         name: "PostgreSQL",
         version: "18",
-        role: "Stores users, polls, votes, likes and comments.",
+        role: "Stores users, polls, teams, votes, likes and comments.",
         url: "https://www.postgresql.org",
       },
       {

@@ -1,4 +1,3 @@
-import { POLL_LIMITS } from "@waifu-picker/contracts";
 import type { Agent } from "@waifu-picker/zzz";
 import { useState } from "react";
 
@@ -6,9 +5,11 @@ interface Props {
   agents: Agent[] | undefined;
   picked: string[];
   onToggle: (id: string) => void;
+  min: number;
+  max: number;
 }
 
-export function AgentPicker({ agents, picked, onToggle }: Props) {
+export function AgentPicker({ agents, picked, onToggle, min, max }: Props) {
   const [search, setSearch] = useState("");
 
   const needle = search.trim().toLowerCase();
@@ -17,15 +18,16 @@ export function AgentPicker({ agents, picked, onToggle }: Props) {
   );
   const nameOf = (id: string) => agents?.find((a) => a.id === id)?.name ?? id;
   const byId = new Map(agents?.map((a) => [a.id, a]));
-  const full = picked.length >= POLL_LIMITS.optionsMax;
+  const full = picked.length >= max;
 
   return (
     <div className="panel space-y-4 p-5 sm:p-6">
       <p className="flex justify-between text-sm font-medium">
         Agents
         <span className="text-muted">
-          {picked.length} picked, {POLL_LIMITS.optionsMin} to{" "}
-          {POLL_LIMITS.optionsMax}
+          {min === max
+            ? `${picked.length} of ${max} picked`
+            : `${picked.length} picked, ${min} to ${max}`}
         </span>
       </p>
       <ul className="flex min-h-10 flex-wrap gap-2">
@@ -49,7 +51,9 @@ export function AgentPicker({ agents, picked, onToggle }: Props) {
         ))}
         {picked.length === 0 && (
           <li className="text-muted self-center text-sm">
-            Pick at least {POLL_LIMITS.optionsMin} agents below.
+            {min === max
+              ? `Pick ${max} agents below.`
+              : `Pick at least ${min} agents below.`}
           </li>
         )}
       </ul>

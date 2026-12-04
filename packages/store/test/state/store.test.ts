@@ -349,12 +349,12 @@ describe("teams", () => {
     await sub;
     await vi.waitFor(() => expect(socket.joins("teams")).toBe(1));
 
-    const { myVote: _omit, ...rest } = {
+    const created: Partial<TeamView> = {
       ...teamView("cccccccc", 1),
-      myVote: 1 as const,
+      myVote: 1,
     };
-    const created: TeamSummary = rest;
-    socket.trigger("team:created", created);
+    delete created.myVote;
+    socket.trigger("team:created", created as TeamSummary);
     expect(listedTeams(store)?.map((t) => t.id)).toEqual([
       "aaaaaaaa",
       "cccccccc",

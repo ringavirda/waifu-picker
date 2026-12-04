@@ -26,6 +26,9 @@ export function RootLayout() {
             <NavLink to="/polls" className={navClass}>
               Polls
             </NavLink>
+            <NavLink to="/teams" className={navClass}>
+              Teams
+            </NavLink>
             <NavLink to="/about" className={navClass}>
               About
             </NavLink>

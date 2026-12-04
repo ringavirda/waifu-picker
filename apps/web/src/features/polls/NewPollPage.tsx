@@ -86,7 +86,13 @@ export function NewPollPage() {
           />
         </label>
       </div>
-      <AgentPicker agents={agents} picked={picked} onToggle={toggle} />
+      <AgentPicker
+        agents={agents}
+        picked={picked}
+        onToggle={toggle}
+        min={POLL_LIMITS.optionsMin}
+        max={POLL_LIMITS.optionsMax}
+      />
       {isError && (
         <p role="alert" className="text-danger">
           The poll could not be created. Check the fields.

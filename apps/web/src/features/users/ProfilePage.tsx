@@ -4,6 +4,7 @@ import { Link, useParams } from "react-router";
 import { ChartIcon } from "../../ui/icons";
 import { Empty, Loading } from "../../ui/states";
 import { PollCard } from "../polls/PollCard";
+import { TeamPortraits } from "../teams/TeamPortraits";
 import { Avatar } from "./Avatar";
 
 export function ProfilePage() {
@@ -22,7 +23,7 @@ export function ProfilePage() {
     );
   }
 
-  const { user, polls, comments } = profile;
+  const { user, polls, teams, comments } = profile;
   const byId = new Map(agents?.map((a) => [a.id, a]));
   return (
     <article className="space-y-10">
@@ -38,6 +39,7 @@ export function ProfilePage() {
           </h1>
           <p className="text-muted text-sm">
             {polls.length} {polls.length === 1 ? "poll" : "polls"},{" "}
+            {teams.length} {teams.length === 1 ? "team" : "teams"},{" "}
             {comments.length} {comments.length === 1 ? "comment" : "comments"}
           </p>
         </div>
@@ -51,6 +53,35 @@ export function ProfilePage() {
             {polls.map((poll) => (
               <li key={poll.id}>
                 <PollCard poll={poll} agents={byId} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+      <section className="space-y-4">
+        <h2 className="text-2xl font-bold tracking-tight">Teams</h2>
+        {teams.length === 0 ? (
+          <Empty title="No teams yet." />
+        ) : (
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+            {teams.map((team) => (
+              <li key={team.id} className="panel space-y-3 p-5">
+                <Link
+                  to={`/teams/${team.id}`}
+                  className="block text-lg font-semibold wrap-anywhere"
+                >
+                  {team.name}
+                </Link>
+                <div className="flex items-center justify-between gap-3">
+                  <TeamPortraits
+                    members={team.members}
+                    agents={byId}
+                    size="md"
+                  />
+                  <span className="text-primary text-sm font-semibold tabular-nums">
+                    {team.score}
+                  </span>
+                </div>
               </li>
             ))}
           </ul>
@@ -83,14 +114,19 @@ export function ProfilePage() {
                   )}
                   <div className="min-w-0 space-y-1">
                     <p className="text-muted text-xs">
-                      On {agent ? agent.name : "a poll"},{" "}
-                      {new Date(comment.createdAt).toLocaleString()}
+                      On{" "}
+                      {agent
+                        ? agent.name
+                        : comment.target.type === "team"
+                          ? "a team"
+                          : "a poll"}
+                      , {new Date(comment.createdAt).toLocaleString()}
                     </p>
                     <Link
                       to={
                         agent
                           ? `/agents/${agent.slug}`
-                          : `/${comment.target.type === "poll" ? "polls" : "agents"}/${comment.target.id}`
+                          : `/${comment.target.type === "poll" ? "polls" : comment.target.type === "team" ? "teams" : "agents"}/${comment.target.id}`
                       }
                       className="text-fg block break-words whitespace-pre-wrap"
                     >

@@ -6,7 +6,7 @@ data and filter rules from `@waifu-picker/zzz`, colors from `@waifu-picker/token
 
     src/app        router, store, root layout
     src/pages      home, about, not found
-    src/features   agents, polls, comments, likes, favorites, users
+    src/features   agents, polls, teams, comments, likes, favorites, users
 
 Commands, from the repository root:
 

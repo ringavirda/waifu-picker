@@ -43,6 +43,7 @@ export function NewPollPage() {
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     const result = await createPoll({
+      kind: "agent",
       title: title.trim(),
       description: description.trim() || undefined,
       options: picked,

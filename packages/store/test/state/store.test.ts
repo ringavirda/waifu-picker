@@ -1,5 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { CommentView, PollView } from "@waifu-picker/contracts";
+import type {
+  CommentView,
+  PollView,
+  TeamSummary,
+  TeamView,
+} from "@waifu-picker/contracts";
 import {
   authApi,
   commentsApi,
@@ -7,6 +12,8 @@ import {
   holdRoom,
   likesApi,
   pollsApi,
+  sortTeams,
+  teamsApi,
   type LiveSocket,
 } from "../../src/index.js";
 
@@ -48,13 +55,31 @@ const pollView = (votes: Record<string, number>, total: number): PollView => ({
   id: "ab12cd34",
   title: "Best",
   author,
+  kind: "agent",
   options: ["1011", "1021"],
+  teams: [],
   total,
   createdAt: "2026-12-03T10:00:00.000Z",
   description: null,
   votes,
   myVote: "1011",
 });
+const teamView = (
+  id: string,
+  score: number,
+  createdAt = "2026-12-03T10:00:00.000Z",
+): TeamView => ({
+  id,
+  name: `Team ${id}`,
+  note: null,
+  author,
+  members: ["1011", "1021", "1031"],
+  score,
+  createdAt,
+  myVote: null,
+});
+const listedTeams = (store: ReturnType<typeof setup>["store"]) =>
+  teamsApi.endpoints.listTeams.select()(store.getState()).data;
 const comment = (id: string, text: string): CommentView => ({
   id,
   target: { type: "agent", id: "1011" },
@@ -277,5 +302,147 @@ describe("requests and session", () => {
     );
     poll.unsubscribe();
     likes.unsubscribe();
+  });
+});
+
+describe("teams", () => {
+  it("sortTeams puts ties newest first", () => {
+    const list = [
+      { score: 1, createdAt: "2026-12-01T00:00:00.000Z" },
+      { score: 1, createdAt: "2026-12-03T00:00:00.000Z" },
+      { score: 5, createdAt: "2026-12-02T00:00:00.000Z" },
+    ];
+    sortTeams(list);
+    expect(list.map((t) => t.createdAt.slice(0, 10))).toEqual([
+      "2026-12-02",
+      "2026-12-03",
+      "2026-12-01",
+    ]);
+  });
+
+  it("team:score re-sorts the team list", async () => {
+    routes["GET /api/teams"] = () => [
+      teamView("aaaaaaaa", 2),
+      teamView("bbbbbbbb", 1),
+    ];
+    const { socket, store } = setup();
+    const sub = store.dispatch(teamsApi.endpoints.listTeams.initiate());
+    await sub;
+    await vi.waitFor(() => expect(socket.joins("teams")).toBe(1));
+
+    socket.trigger("team:score", { teamId: "bbbbbbbb", score: 3 });
+    expect(listedTeams(store)?.map((t) => t.id)).toEqual([
+      "bbbbbbbb",
+      "aaaaaaaa",
+    ]);
+    expect(listedTeams(store)?.[0]?.score).toBe(3);
+    sub.unsubscribe();
+  });
+
+  it("team:created inserts by score with myVote null", async () => {
+    routes["GET /api/teams"] = () => [
+      teamView("aaaaaaaa", 2),
+      teamView("bbbbbbbb", 0),
+    ];
+    const { socket, store } = setup();
+    const sub = store.dispatch(teamsApi.endpoints.listTeams.initiate());
+    await sub;
+    await vi.waitFor(() => expect(socket.joins("teams")).toBe(1));
+
+    const created: TeamSummary = teamView("cccccccc", 1);
+    socket.trigger("team:created", created);
+    expect(listedTeams(store)?.map((t) => t.id)).toEqual([
+      "aaaaaaaa",
+      "cccccccc",
+      "bbbbbbbb",
+    ]);
+    expect(listedTeams(store)?.[1]?.myVote).toBeNull();
+    sub.unsubscribe();
+  });
+
+  it("team:deleted removes the team from the list", async () => {
+    routes["GET /api/teams"] = () => [
+      teamView("aaaaaaaa", 2),
+      teamView("bbbbbbbb", 1),
+    ];
+    const { socket, store } = setup();
+    const sub = store.dispatch(teamsApi.endpoints.listTeams.initiate());
+    await sub;
+    await vi.waitFor(() => expect(socket.joins("teams")).toBe(1));
+
+    socket.trigger("team:deleted", { id: "aaaaaaaa" });
+    expect(listedTeams(store)?.map((t) => t.id)).toEqual(["bbbbbbbb"]);
+    sub.unsubscribe();
+  });
+
+  it("team:score updates the open team only for its id", async () => {
+    routes["GET /api/teams/aaaaaaaa"] = () => teamView("aaaaaaaa", 2);
+    const { socket, store } = setup();
+    const sub = store.dispatch(teamsApi.endpoints.getTeam.initiate("aaaaaaaa"));
+    await sub;
+    await vi.waitFor(() => expect(socket.joins("team:aaaaaaaa")).toBe(1));
+    const open = () =>
+      teamsApi.endpoints.getTeam.select("aaaaaaaa")(store.getState()).data;
+
+    socket.trigger("team:score", { teamId: "bbbbbbbb", score: 9 });
+    expect(open()?.score).toBe(2);
+    socket.trigger("team:score", { teamId: "aaaaaaaa", score: 4 });
+    expect(open()?.score).toBe(4);
+    sub.unsubscribe();
+  });
+
+  it("voteTeam with null sends DELETE and patches the list row", async () => {
+    routes["GET /api/teams"] = () => [
+      { ...teamView("aaaaaaaa", 2), myVote: 1 },
+      teamView("bbbbbbbb", 1),
+    ];
+    routes["DELETE /api/teams/aaaaaaaa/vote"] = () => teamView("aaaaaaaa", 1);
+    const { store } = setup();
+    const sub = store.dispatch(teamsApi.endpoints.listTeams.initiate());
+    await sub;
+
+    await store.dispatch(
+      teamsApi.endpoints.voteTeam.initiate({ teamId: "aaaaaaaa", value: null }),
+    );
+    expect(requests).toContain(
+      "DELETE http://api.test/api/teams/aaaaaaaa/vote",
+    );
+    expect(listedTeams(store)?.[0]).toMatchObject({
+      id: "aaaaaaaa",
+      score: 1,
+      myVote: null,
+    });
+    sub.unsubscribe();
+  });
+
+  it("logout refetches open teams", async () => {
+    routes["POST /api/auth/logout"] = () => null;
+    routes["GET /api/teams"] = () => [teamView("aaaaaaaa", 2)];
+    routes["GET /api/teams/aaaaaaaa"] = () => teamView("aaaaaaaa", 2);
+    const { store } = setup();
+    const list = store.dispatch(teamsApi.endpoints.listTeams.initiate());
+    const open = store.dispatch(
+      teamsApi.endpoints.getTeam.initiate("aaaaaaaa"),
+    );
+    await Promise.all([list, open]);
+    await store.dispatch(authApi.endpoints.logout.initiate());
+    await vi.waitFor(() =>
+      expect(requests.filter((r) => r.startsWith("GET")).length).toBe(4),
+    );
+    list.unsubscribe();
+    open.unsubscribe();
+  });
+
+  it("vote sends { option }", async () => {
+    let sent: unknown;
+    routes["POST /api/polls/ab12cd34/votes"] = ({ body }) => {
+      sent = JSON.parse(body);
+      return pollView({ "1011": 0, "1021": 1 }, 1);
+    };
+    const { store } = setup();
+    await store.dispatch(
+      pollsApi.endpoints.vote.initiate({ pollId: "ab12cd34", option: "1021" }),
+    );
+    expect(sent).toEqual({ option: "1021" });
   });
 });

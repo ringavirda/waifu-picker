@@ -22,6 +22,6 @@ const baseQuery: BaseQueryFn<
 export const baseApi = createApi({
   reducerPath: "api",
   baseQuery,
-  tagTypes: ["Polls", "Poll", "Likes", "Comments"],
+  tagTypes: ["Polls", "Poll", "Teams", "Team", "Likes", "Comments"],
   endpoints: () => ({}),
 });

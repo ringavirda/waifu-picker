@@ -96,11 +96,11 @@ export const pollsApi = api.injectEndpoints({
       },
     }),
 
-    vote: build.mutation<PollView, { pollId: string; agentId: string }>({
-      query: ({ pollId, agentId }) => ({
+    vote: build.mutation<PollView, { pollId: string; option: string }>({
+      query: ({ pollId, option }) => ({
         url: `/api/polls/${encodeURIComponent(pollId)}/votes`,
         method: "POST",
-        body: { agentId },
+        body: { option },
       }),
       onQueryStarted: async ({ pollId }, { dispatch, queryFulfilled }) => {
         const { data } = await queryFulfilled;

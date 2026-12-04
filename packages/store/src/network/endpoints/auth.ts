@@ -9,7 +9,7 @@ export const authApi = api.injectEndpoints({
 
     logout: build.mutation<void, void>({
       query: () => ({ url: "/api/auth/logout", method: "POST" }),
-      invalidatesTags: ["Poll", "Likes"],
+      invalidatesTags: ["Poll", "Teams", "Team", "Likes"],
       onQueryStarted: async (_arg, { dispatch, queryFulfilled }) => {
         await queryFulfilled;
         dispatch(

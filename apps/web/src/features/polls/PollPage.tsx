@@ -39,8 +39,8 @@ export function PollPage() {
     agents?.find((a) => a.id === agentId)?.name ?? agentId;
   const canDelete = user && (user.id === poll.author.id || user.isAdmin);
 
-  const cast = async (agentId: string) => {
-    const result = await vote({ pollId: poll.id, agentId });
+  const cast = async (option: string) => {
+    const result = await vote({ pollId: poll.id, option });
     if ("error" in result && hasStatus(result.error, 409)) refetch();
   };
 

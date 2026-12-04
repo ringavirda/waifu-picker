@@ -1,10 +1,10 @@
 # waifu-picker
 
 A web app for browsing the agents of Zenless Zone Zero, running polls about them and
-ranking teams of three. Anyone can open an agent, filter the list, like, comment and
-vote, browse the teams, vote them up and down, comment and make a poll from a team;
-the votes, likes and comments arrive on every open screen live. Signing in with Google
-is optional and gives you a profile and your own polls and teams.
+ranking teams of three. Anyone can open an agent, filter the list, like and vote, browse the teams and vote
+them up and down; the votes, likes and comments arrive on every open screen live. Signing
+in with Google is optional and lets you comment, make polls and teams, and make a poll
+from a team, and gives you a profile and your own polls and teams.
 
 It is the lesson 8 example: one page grown into a single-page app with a server,
 a database and a cluster. The old plain-TypeScript version is kept under the tag

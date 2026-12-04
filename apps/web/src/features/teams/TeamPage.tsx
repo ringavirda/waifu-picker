@@ -23,7 +23,7 @@ export function TeamPage() {
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
   if (isLoading) return <Loading>Loading team...</Loading>;
-  if (!team) {
+  if (!team || hasStatus(error, 404)) {
     return (
       <Empty
         title={

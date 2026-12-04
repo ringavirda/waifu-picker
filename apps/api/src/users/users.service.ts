@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from "@nestjs/common";
 import type { Target, UserProfile } from "@waifu-picker/contracts";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { loadPollTeams, pollInclude, toSummary } from "../polls/poll.mapper.js";
+import { teamInclude, toTeamSummary } from "../teams/team.mapper.js";
 
 const PROFILE_COMMENTS = 20;
 
@@ -10,7 +11,7 @@ export class UsersService {
   constructor(private readonly prisma: PrismaService) {}
 
   /**
-   * Builds the public profile of a user: their polls newest first and their last 20 comments.
+   * Builds the public profile of a user: their polls and teams newest first and their last 20 comments.
    *
    * @throws NotFoundException when no user has this id
    */
@@ -22,6 +23,10 @@ export class UsersService {
           orderBy: { createdAt: "desc" },
           include: pollInclude,
         },
+        teams: {
+          orderBy: { createdAt: "desc" },
+          include: teamInclude,
+        },
         comments: { orderBy: { createdAt: "desc" }, take: PROFILE_COMMENTS },
       },
     });
@@ -31,7 +36,7 @@ export class UsersService {
     return {
       user,
       polls: row.polls.map((poll) => toSummary(poll, teams)),
-      teams: [],
+      teams: row.teams.map(toTeamSummary),
       comments: row.comments.map((comment) => ({
         id: comment.id,
         target: { type: comment.targetType, id: comment.targetId } as Target,

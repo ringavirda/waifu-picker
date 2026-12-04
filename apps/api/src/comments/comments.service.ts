@@ -50,7 +50,7 @@ export class CommentsService {
   /**
    * Lists the newest 50 comments on a target, newest first.
    *
-   * @throws NotFoundException the type or id is malformed, or the poll does not exist
+   * @throws NotFoundException the type or id is malformed, or the poll or team does not exist
    */
   async list(type: string, id: string): Promise<CommentView[]> {
     const target = await this.parse(type, id);
@@ -66,7 +66,7 @@ export class CommentsService {
   /**
    * Adds a comment by `user` and announces it to the target's room.
    *
-   * @throws NotFoundException the type or id is malformed, or the poll does not exist
+   * @throws NotFoundException the type or id is malformed, or the poll or team does not exist
    */
   async add(
     type: string,
@@ -119,6 +119,13 @@ export class CommentsService {
         select: { id: true },
       });
       if (!poll) throw new NotFoundException();
+    }
+    if (target.type === "team") {
+      const team = await this.prisma.team.findUnique({
+        where: { id: target.id },
+        select: { id: true },
+      });
+      if (!team) throw new NotFoundException();
     }
     return target;
   }

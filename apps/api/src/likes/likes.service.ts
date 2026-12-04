@@ -15,7 +15,7 @@ export class LikesService {
     private readonly live: LiveService,
   ) {}
 
-  /** @throws NotFoundException the type or id is malformed, or the poll does not exist */
+  /** @throws NotFoundException the type or id is malformed, the type is team, or the poll does not exist */
   async state(type: string, id: string, voter: string): Promise<LikeState> {
     const target = await this.parse(type, id);
     return this.read(target, voter);
@@ -74,6 +74,7 @@ export class LikesService {
     const parsed = Target.safeParse({ type, id });
     if (!parsed.success) throw new NotFoundException();
     const target = parsed.data;
+    if (target.type === "team") throw new NotFoundException();
     if (target.type === "poll") {
       const poll = await this.prisma.poll.findUnique({
         where: { id: target.id },

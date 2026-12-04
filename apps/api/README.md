@@ -6,8 +6,9 @@ Postgres through Prisma 7. Request and response shapes are the zod schemas of
 
     src/auth        Google login, the test login, the voter cookie
     src/polls       polls and votes
+    src/teams       teams and their votes
     src/likes       likes of agents and polls
-    src/comments    comments of agents and polls
+    src/comments    comments of agents, polls and teams
     src/users       profiles
     src/live        socket.io rooms and the valkey adapter, so every replica reaches every client
     src/session     express-session on valkey
@@ -15,7 +16,8 @@ Postgres through Prisma 7. Request and response shapes are the zod schemas of
     test            one folder per area
 
 Routes: `GET /api/health`, `GET /api/me`, `GET /api/auth/google`, `POST /api/auth/logout`,
-`/api/polls`, `/api/polls/:id/votes`, `/api/likes/:type/:id`, `/api/comments/:type/:id`,
+`/api/polls`, `/api/polls/:id/votes`, `/api/teams`, `/api/teams/:id`,
+`/api/teams/:id/vote`, `/api/likes/:type/:id`, `/api/comments/:type/:id`,
 `/api/users/:id`.
 
 A vote or a like belongs to the signed-in user, or to the signed voter cookie

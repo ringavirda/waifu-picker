@@ -7,6 +7,7 @@ import { LikesModule } from "./likes/likes.module.js";
 import { LiveModule } from "./live/live.module.js";
 import { PollsModule } from "./polls/polls.module.js";
 import { PrismaModule } from "./prisma/prisma.module.js";
+import { TeamsModule } from "./teams/teams.module.js";
 
 @Module({})
 export class AppModule {
@@ -18,6 +19,7 @@ export class AppModule {
         LiveModule,
         AuthModule.register(env.testLogin),
         PollsModule,
+        TeamsModule,
         LikesModule,
         CommentsModule,
       ],

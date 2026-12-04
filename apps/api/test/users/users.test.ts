@@ -28,8 +28,8 @@ describe.skipIf(!servicesUp)("with Postgres", () => {
           createdAt: new Date(Date.UTC(2026, 11, n)),
           options: {
             create: [
-              { agentId: "1011", position: 0 },
-              { agentId: "1021", position: 1 },
+              { targetType: "agent", targetId: "1011", position: 0 },
+              { targetType: "agent", targetId: "1021", position: 1 },
             ],
           },
         },

@@ -40,7 +40,11 @@ describe.skipIf(!servicesUp)("polls", () => {
   ): Promise<PollView> {
     const response = await author.agent
       .post("/api/polls")
-      .send({ title: `poll ${randomUUID()}`.slice(0, 40), options })
+      .send({
+        kind: "agent",
+        title: `poll ${randomUUID()}`.slice(0, 40),
+        options,
+      })
       .expect(201);
     return response.body;
   }
@@ -48,7 +52,7 @@ describe.skipIf(!servicesUp)("polls", () => {
   it("anonymous create answers 401", async () => {
     const response = await browser(node)
       .post("/api/polls")
-      .send({ title: "x", options: OPTIONS });
+      .send({ kind: "agent", title: "x", options: OPTIONS });
     expect(response.status).toBe(401);
   });
 
@@ -56,7 +60,7 @@ describe.skipIf(!servicesUp)("polls", () => {
     const author = await signedIn(node);
     const response = await author.agent
       .post("/api/polls")
-      .send({ title: "lonely", options: ["1011"] });
+      .send({ kind: "agent", title: "lonely", options: ["1011"] });
     expect(response.status).toBe(400);
   });
 
@@ -67,8 +71,8 @@ describe.skipIf(!servicesUp)("polls", () => {
     await voter.get(`/api/polls/${poll.id}`).expect(200);
     const statuses = (
       await Promise.all([
-        voter.post(`/api/polls/${poll.id}/votes`).send({ agentId: "1011" }),
-        voter.post(`/api/polls/${poll.id}/votes`).send({ agentId: "1011" }),
+        voter.post(`/api/polls/${poll.id}/votes`).send({ option: "1011" }),
+        voter.post(`/api/polls/${poll.id}/votes`).send({ option: "1011" }),
       ])
     )
       .map((response) => response.status)
@@ -88,11 +92,11 @@ describe.skipIf(!servicesUp)("polls", () => {
     await second.post("/api/auth/test-login").send({ name: voterName });
     await first
       .post(`/api/polls/${poll.id}/votes`)
-      .send({ agentId: "1011" })
+      .send({ option: "1011" })
       .expect(201);
     const again = await second
       .post(`/api/polls/${poll.id}/votes`)
-      .send({ agentId: "1151" });
+      .send({ option: "1151" });
     expect(again.status).toBe(409);
     const seen = await second.get(`/api/polls/${poll.id}`);
     expect(seen.body.myVote).toBe("1011");
@@ -103,7 +107,7 @@ describe.skipIf(!servicesUp)("polls", () => {
     const poll = await createPoll(author);
     const response = await browser(node)
       .post(`/api/polls/${poll.id}/votes`)
-      .send({ agentId: "1301" });
+      .send({ option: "1301" });
     expect(response.status).toBe(400);
   });
 
@@ -113,7 +117,7 @@ describe.skipIf(!servicesUp)("polls", () => {
     const voter = browser(node);
     const voted = await voter
       .post(`/api/polls/${poll.id}/votes`)
-      .send({ agentId: "1151" })
+      .send({ option: "1151" })
       .expect(201);
     const view = await voter.get(`/api/polls/${poll.id}`);
     const list = await voter.get("/api/polls");
@@ -130,7 +134,7 @@ describe.skipIf(!servicesUp)("polls", () => {
     const emit = vi.spyOn(live, "emit");
     await browser(node)
       .post(`/api/polls/${poll.id}/votes`)
-      .send({ agentId: "1191" })
+      .send({ option: "1191" })
       .expect(201);
     expect(emit).toHaveBeenCalledWith(
       `poll:${poll.id}`,
@@ -187,6 +191,107 @@ describe.skipIf(!servicesUp)("polls", () => {
       }),
     ).toBe(0);
     await other.agent.get(`/api/polls/${poll.id}`).expect(404);
+  });
+
+  async function makeTeam(authorId: string, name: string, members: string[]) {
+    const id = randomUUID().slice(0, 8).replace(/-/g, "a");
+    await prisma.team.create({
+      data: {
+        id,
+        name,
+        authorId,
+        members: {
+          create: members.map((agentId, position) => ({ agentId, position })),
+        },
+      },
+    });
+    return id;
+  }
+
+  async function twoTeams(author: Awaited<ReturnType<typeof signedIn>>) {
+    const { id: authorId } = await prisma.user.findUniqueOrThrow({
+      where: { googleId: author.googleId },
+    });
+    const first = await makeTeam(authorId, "Alpha", ["1011", "1151", "1191"]);
+    const second = await makeTeam(authorId, "Beta", ["1021", "1141", "1181"]);
+    return { first, second };
+  }
+
+  it("agent poll payload keeps its shape", async () => {
+    const author = await signedIn(node);
+    const poll = await createPoll(author);
+    const view = await browser(node).get(`/api/polls/${poll.id}`).expect(200);
+    expect(Object.keys(view.body).sort()).toEqual([
+      "author",
+      "createdAt",
+      "description",
+      "id",
+      "kind",
+      "myVote",
+      "options",
+      "teams",
+      "title",
+      "total",
+      "votes",
+    ]);
+    expect(view.body.kind).toBe("agent");
+    expect(view.body.teams).toEqual([]);
+    expect(view.body.options).toEqual(OPTIONS);
+  });
+
+  it("old vote body is 400", async () => {
+    const author = await signedIn(node);
+    const poll = await createPoll(author);
+    const response = await browser(node)
+      .post(`/api/polls/${poll.id}/votes`)
+      .send({ agentId: "1011" });
+    expect(response.status).toBe(400);
+  });
+
+  it("creates a team poll carrying its teams", async () => {
+    const author = await signedIn(node);
+    const { first, second } = await twoTeams(author);
+    const response = await author.agent
+      .post("/api/polls")
+      .send({ kind: "team", title: "teams", options: [first, second] })
+      .expect(201);
+    expect(response.body.kind).toBe("team");
+    expect(response.body.options).toEqual([first, second]);
+    expect(response.body.teams).toEqual([
+      { id: first, name: "Alpha", members: ["1011", "1151", "1191"] },
+      { id: second, name: "Beta", members: ["1021", "1141", "1181"] },
+    ]);
+    expect(response.body.votes).toEqual({ [first]: 0, [second]: 0 });
+  });
+
+  it("team poll with a missing team is 400", async () => {
+    const author = await signedIn(node);
+    const { first } = await twoTeams(author);
+    const response = await author.agent
+      .post("/api/polls")
+      .send({ kind: "team", title: "teams", options: [first, "nosuch00"] });
+    expect(response.status).toBe(400);
+  });
+
+  it("votes in a team poll by team id", async () => {
+    const author = await signedIn(node);
+    const { first, second } = await twoTeams(author);
+    const poll = await author.agent
+      .post("/api/polls")
+      .send({ kind: "team", title: "teams", options: [first, second] })
+      .expect(201);
+    const emit = vi.spyOn(live, "emit");
+    const voted = await browser(node)
+      .post(`/api/polls/${poll.body.id}/votes`)
+      .send({ option: first })
+      .expect(201);
+    expect(voted.body.myVote).toBe(first);
+    expect(emit).toHaveBeenCalledWith(
+      `poll:${poll.body.id}`,
+      ServerEvents.pollResults,
+      { pollId: poll.body.id, votes: { [first]: 1, [second]: 0 }, total: 1 },
+    );
+    emit.mockRestore();
   });
 
   it("seed twice leaves two seed polls", async () => {

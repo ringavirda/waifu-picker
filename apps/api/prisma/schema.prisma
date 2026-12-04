@@ -10,6 +10,7 @@ datasource db {
 enum TargetType {
   agent
   poll
+  team
 }
 
 model User {
@@ -19,6 +20,7 @@ model User {
   avatarUrl String?
   createdAt DateTime  @default(now())
   polls     Poll[]
+  teams     Team[]
   comments  Comment[]
 }
 
@@ -34,14 +36,50 @@ model Poll {
 }
 
 model PollOption {
+  id         String     @id @default(uuid()) @db.Uuid
+  pollId     String     @db.Char(8)
+  poll       Poll       @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  targetType TargetType
+  targetId   String
+  position   Int
+  votes      Vote[]
+
+  @@unique([pollId, targetType, targetId])
+}
+
+model Team {
+  id        String       @id @db.Char(8)
+  name      String       @db.VarChar(40)
+  note      String?      @db.VarChar(280)
+  authorId  String       @db.Uuid
+  author    User         @relation(fields: [authorId], references: [id])
+  createdAt DateTime     @default(now())
+  score     Int          @default(0)
+  members   TeamMember[]
+  votes     TeamVote[]
+
+  @@index([score(sort: Desc), createdAt(sort: Desc)])
+}
+
+model TeamMember {
   id       String @id @default(uuid()) @db.Uuid
-  pollId   String @db.Char(8)
-  poll     Poll   @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  teamId   String @db.Char(8)
+  team     Team   @relation(fields: [teamId], references: [id], onDelete: Cascade)
   agentId  String
   position Int
-  votes    Vote[]
 
-  @@unique([pollId, agentId])
+  @@unique([teamId, agentId])
+}
+
+model TeamVote {
+  id        String   @id @default(uuid()) @db.Uuid
+  teamId    String   @db.Char(8)
+  team      Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  voterKey  String
+  value     Int
+  createdAt DateTime @default(now())
+
+  @@unique([teamId, voterKey])
 }
 
 model Vote {

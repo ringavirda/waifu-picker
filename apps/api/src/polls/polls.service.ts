@@ -1,4 +1,3 @@
-import { randomInt } from "node:crypto";
 import {
   BadRequestException,
   ConflictException,
@@ -17,26 +16,15 @@ import {
 } from "@waifu-picker/contracts";
 import { LiveService } from "../live/live.service.js";
 import { PrismaService } from "../prisma/prisma.service.js";
+import { isUniqueViolation, withShortId } from "../prisma/short-id.js";
 import {
+  loadPollTeams,
   pollInclude,
   toSummary,
   toTally,
   toView,
   type PollRow,
 } from "./poll.mapper.js";
-
-const ID_ALPHABET = "abcdefghijklmnopqrstuvwxyz0123456789";
-const ID_ATTEMPTS = 5;
-
-function newPollId(): string {
-  let id = "";
-  for (let i = 0; i < 8; i++) id += ID_ALPHABET[randomInt(ID_ALPHABET.length)];
-  return id;
-}
-
-function isUniqueViolation(error: unknown): boolean {
-  return (error as { code?: string }).code === "P2002";
-}
 
 @Injectable()
 export class PollsService {
@@ -50,41 +38,58 @@ export class PollsService {
       include: pollInclude,
       orderBy: { createdAt: "desc" },
     });
-    return rows.map(toSummary);
+    const teams = await loadPollTeams(this.prisma, rows);
+    return rows.map((row) => toSummary(row, teams));
   }
 
   /** @throws NotFoundException when the id is malformed or unknown */
   async get(id: string, voter: string): Promise<PollView> {
     const row = await this.find(id);
-    return toView(row, await this.myVote(row.id, voter));
+    return toView(
+      row,
+      await loadPollTeams(this.prisma, [row]),
+      await this.myVote(row.id, voter),
+    );
   }
 
-  /** Creates the poll with a fresh eight-character id and announces it to the poll list. */
+  /**
+   * Creates the poll with a fresh eight-character id and announces it to the poll list.
+   *
+   * @throws BadRequestException a team option does not exist
+   */
   async create(author: SessionUser, body: CreatePollBody): Promise<PollView> {
-    for (let attempt = 0; attempt < ID_ATTEMPTS; attempt++) {
-      try {
-        const row = await this.prisma.poll.create({
-          data: {
-            id: newPollId(),
-            title: body.title,
-            description: body.description?.trim() || null,
-            authorId: author.id,
-            options: {
-              create: body.options.map((agentId, position) => ({
-                agentId,
-                position,
-              })),
-            },
-          },
-          include: pollInclude,
-        });
-        this.live.emit(rooms.polls, ServerEvents.pollCreated, toSummary(row));
-        return toView(row, null);
-      } catch (error) {
-        if (!isUniqueViolation(error)) throw error;
-      }
+    if (body.kind === "team") {
+      const found = await this.prisma.team.count({
+        where: { id: { in: body.options } },
+      });
+      if (found < body.options.length)
+        throw new BadRequestException("Not a team");
     }
-    throw new ConflictException("Could not allocate a poll id");
+    const row = await withShortId("poll", (id) =>
+      this.prisma.poll.create({
+        data: {
+          id,
+          title: body.title,
+          description: body.description?.trim() || null,
+          authorId: author.id,
+          options: {
+            create: body.options.map((targetId, position) => ({
+              targetType: body.kind,
+              targetId,
+              position,
+            })),
+          },
+        },
+        include: pollInclude,
+      }),
+    );
+    const teams = await loadPollTeams(this.prisma, [row]);
+    this.live.emit(
+      rooms.polls,
+      ServerEvents.pollCreated,
+      toSummary(row, teams),
+    );
+    return toView(row, teams, null);
   }
 
   /**
@@ -92,13 +97,13 @@ export class PollsService {
    * what refuses a second vote, so parallel requests cannot both succeed.
    *
    * @throws NotFoundException unknown poll
-   * @throws BadRequestException the agent is not one of the poll's options
+   * @throws BadRequestException the target is not one of the poll's options
    * @throws ConflictException the voter already voted
    */
-  async vote(id: string, agentId: string, voter: string): Promise<PollView> {
+  async vote(id: string, optionId: string, voter: string): Promise<PollView> {
     const poll = await this.find(id);
     const option = poll.options.find(
-      (candidate) => candidate.agentId === agentId,
+      (candidate) => candidate.targetId === optionId,
     );
     if (!option) throw new BadRequestException("Not an option of this poll");
     try {
@@ -114,10 +119,10 @@ export class PollsService {
     const results = {
       pollId: fresh.id,
       votes: toTally(fresh),
-      total: toSummary(fresh).total,
+      total: fresh.options.reduce((sum, item) => sum + item._count.votes, 0),
     };
     this.live.emit(`poll:${fresh.id}`, ServerEvents.pollResults, results);
-    return toView(fresh, agentId);
+    return toView(fresh, await loadPollTeams(this.prisma, [fresh]), optionId);
   }
 
   /**
@@ -160,6 +165,6 @@ export class PollsService {
       where: { pollId_voterKey: { pollId, voterKey: voter } },
       include: { option: true },
     });
-    return vote?.option.agentId ?? null;
+    return vote?.option.targetId ?? null;
   }
 }

@@ -54,6 +54,6 @@ export class PollsController {
     @Body({ schema: VoteBody }) body: VoteBody,
     @Voter() voter: string,
   ) {
-    return this.polls.vote(id, body.agentId, voter);
+    return this.polls.vote(id, body.option, voter);
   }
 }

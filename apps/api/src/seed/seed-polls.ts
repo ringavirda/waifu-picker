@@ -36,8 +36,9 @@ export async function seedPolls(prisma: PrismaClient): Promise<void> {
         description: poll.description,
         authorId: author.id,
         options: {
-          create: poll.options.map((agentId, position) => ({
-            agentId,
+          create: poll.options.map((targetId, position) => ({
+            targetType: "agent" as const,
+            targetId,
             position,
           })),
         },

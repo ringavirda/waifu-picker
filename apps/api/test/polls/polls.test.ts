@@ -246,6 +246,7 @@ describe.skipIf(!servicesUp)("polls", () => {
       .post(`/api/polls/${poll.id}/votes`)
       .send({ agentId: "1011" });
     expect(response.status).toBe(400);
+    expect(response.body.message).not.toBe("Not an option of this poll");
   });
 
   it("creates a team poll carrying its teams", async () => {
@@ -253,13 +254,13 @@ describe.skipIf(!servicesUp)("polls", () => {
     const { first, second } = await twoTeams(author);
     const response = await author.agent
       .post("/api/polls")
-      .send({ kind: "team", title: "teams", options: [first, second] })
+      .send({ kind: "team", title: "teams", options: [second, first] })
       .expect(201);
     expect(response.body.kind).toBe("team");
-    expect(response.body.options).toEqual([first, second]);
+    expect(response.body.options).toEqual([second, first]);
     expect(response.body.teams).toEqual([
-      { id: first, name: "Alpha", members: ["1011", "1151", "1191"] },
       { id: second, name: "Beta", members: ["1021", "1141", "1181"] },
+      { id: first, name: "Alpha", members: ["1011", "1151", "1191"] },
     ]);
     expect(response.body.votes).toEqual({ [first]: 0, [second]: 0 });
   });

@@ -2,24 +2,42 @@ import {
   useAppSelector,
   useCreatePollMutation,
   useGetAgentsQuery,
+  useListTeamsQuery,
 } from "@waifu-picker/store";
 import { POLL_LIMITS } from "@waifu-picker/contracts";
 import { useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 
 import { PageTitle } from "../../ui/PageTitle";
 import { Empty } from "../../ui/states";
 import { AgentPicker } from "./AgentPicker";
+import { TeamPicker } from "./TeamPicker";
+
+type Kind = "agent" | "team";
+
+const kinds: { kind: Kind; label: string }[] = [
+  { kind: "agent", label: "Agents" },
+  { kind: "team", label: "Teams" },
+];
 
 export function NewPollPage() {
   const user = useAppSelector((state) => state.session.user);
   const loaded = useAppSelector((state) => state.session.loaded);
   const { data: agents } = useGetAgentsQuery();
+  const { data: teams } = useListTeamsQuery();
+  const [params] = useSearchParams();
   const [createPoll, { isLoading, isError }] = useCreatePollMutation();
   const navigate = useNavigate();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [picked, setPicked] = useState<string[]>([]);
+  const [kind, setKind] = useState<Kind>(
+    params.get("kind") === "team" ? "team" : "agent",
+  );
+  const [touched, setTouched] = useState<string[] | null>(null);
+  const withTeam = params.get("with");
+  const seeded =
+    kind === "team" && teams?.some((t) => t.id === withTeam) ? [withTeam!] : [];
+  const picked = touched ?? seeded;
 
   if (!loaded) return null;
   if (!user) {
@@ -33,17 +51,26 @@ export function NewPollPage() {
   const canSubmit =
     title.trim().length > 0 &&
     picked.length >= POLL_LIMITS.optionsMin &&
+    picked.length <= POLL_LIMITS.optionsMax &&
     !isLoading;
 
   const toggle = (id: string) =>
-    setPicked((now) =>
-      now.includes(id) ? now.filter((x) => x !== id) : [...now, id],
+    setTouched(
+      picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id],
     );
+
+  const switchKind = (next: Kind) => {
+    if (next === kind) return;
+    setKind(next);
+    setTouched([]);
+  };
+
+  const byId = new Map(agents?.map((a) => [a.id, a]));
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     const result = await createPoll({
-      kind: "agent",
+      kind,
       title: title.trim(),
       description: description.trim() || undefined,
       options: picked,
@@ -55,6 +82,19 @@ export function NewPollPage() {
     <form onSubmit={submit} className="mx-auto max-w-3xl space-y-6">
       <PageTitle title="Create a poll" />
       <div className="panel space-y-5 p-5 sm:p-6">
+        <div className="flex gap-2">
+          {kinds.map((k) => (
+            <button
+              key={k.kind}
+              type="button"
+              aria-pressed={kind === k.kind}
+              onClick={() => switchKind(k.kind)}
+              className={`btn ${kind === k.kind ? "btn-primary" : ""}`}
+            >
+              {k.label}
+            </button>
+          ))}
+        </div>
         <label className="block space-y-1.5">
           <span className="flex justify-between text-sm font-medium">
             Title
@@ -66,7 +106,11 @@ export function NewPollPage() {
             value={title}
             maxLength={POLL_LIMITS.titleMax}
             onChange={(event) => setTitle(event.target.value)}
-            placeholder="Who is the best Stun agent?"
+            placeholder={
+              kind === "team"
+                ? "Which team is better?"
+                : "Who is the best Stun agent?"
+            }
             className="field"
           />
         </label>
@@ -86,13 +130,24 @@ export function NewPollPage() {
           />
         </label>
       </div>
-      <AgentPicker
-        agents={agents}
-        picked={picked}
-        onToggle={toggle}
-        min={POLL_LIMITS.optionsMin}
-        max={POLL_LIMITS.optionsMax}
-      />
+      {kind === "team" ? (
+        <TeamPicker
+          teams={teams}
+          agents={byId}
+          picked={picked}
+          onToggle={toggle}
+          min={POLL_LIMITS.optionsMin}
+          max={POLL_LIMITS.optionsMax}
+        />
+      ) : (
+        <AgentPicker
+          agents={agents}
+          picked={picked}
+          onToggle={toggle}
+          min={POLL_LIMITS.optionsMin}
+          max={POLL_LIMITS.optionsMax}
+        />
+      )}
       {isError && (
         <p role="alert" className="text-danger">
           The poll could not be created. Check the fields.

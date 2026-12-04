@@ -3,6 +3,7 @@ import type { Agent } from "@waifu-picker/zzz";
 const sizes = {
   sm: "h-7 w-7",
   md: "h-10 w-10",
+  fluid: "h-7 w-7 sm:h-10 sm:w-10",
   lg: "h-16 w-16",
 };
 

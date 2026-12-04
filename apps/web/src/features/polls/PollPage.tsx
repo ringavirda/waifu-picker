@@ -35,8 +35,10 @@ export function PollPage() {
     );
   }
 
-  const nameOf = (agentId: string) =>
-    agents?.find((a) => a.id === agentId)?.name ?? agentId;
+  const nameOf = (id: string) =>
+    poll.teams.find((t) => t.id === id)?.name ??
+    agents?.find((a) => a.id === id)?.name ??
+    id;
   const canDelete = user && (user.id === poll.author.id || user.isAdmin);
 
   const cast = async (option: string) => {

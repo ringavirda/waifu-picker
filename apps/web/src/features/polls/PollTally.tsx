@@ -19,7 +19,11 @@ export function PollTally({ poll, votedFor, voteError, voteFailed }: Props) {
         {votedFor !== null ? (
           <p className="text-muted">You voted for {votedFor}</p>
         ) : (
-          <p className="text-muted">Pick one agent. One vote each.</p>
+          <p className="text-muted">
+            {poll.kind === "team"
+              ? "Pick one team. One vote each."
+              : "Pick one agent. One vote each."}
+          </p>
         )}
       </div>
       {hasStatus(voteError, 409) && (

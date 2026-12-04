@@ -2,6 +2,7 @@ import { z } from "zod";
 import { CommentView } from "./social.js";
 import { PollSummary } from "./polls.js";
 import { PublicUser } from "./public-user.js";
+import { TeamSummary } from "./teams.js";
 
 export { PublicUser };
 
@@ -28,6 +29,7 @@ export type TestLoginBody = z.infer<typeof TestLoginBody>;
 export const UserProfile = z.object({
   user: PublicUser,
   polls: z.array(PollSummary),
+  teams: z.array(TeamSummary),
   comments: z.array(CommentView),
 });
 export type UserProfile = z.infer<typeof UserProfile>;

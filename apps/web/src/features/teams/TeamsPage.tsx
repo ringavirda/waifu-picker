@@ -17,7 +17,7 @@ export function TeamsPage() {
   const byId = new Map(agents?.map((a) => [a.id, a]));
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-4xl space-y-6">
       <PageTitle title="Teams">
         {user ? (
           <Link to="/teams/new" className="btn btn-primary">
@@ -42,7 +42,7 @@ export function TeamsPage() {
             </span>
             <Link
               to={`/teams/${team.id}`}
-              className="group min-w-0 flex-1 space-y-2 hover:no-underline"
+              className="group min-w-0 flex-1 space-y-2 hover:no-underline md:w-64 md:flex-none"
             >
               <span className="block truncate text-lg font-semibold group-hover:underline">
                 {team.name}
@@ -70,6 +70,9 @@ export function TeamsPage() {
                 })}
               </span>
             </Link>
+            <p className="text-muted hidden min-w-0 flex-1 text-sm wrap-anywhere md:line-clamp-2">
+              {team.note}
+            </p>
             <TeamVote team={team} />
           </li>
         ))}
